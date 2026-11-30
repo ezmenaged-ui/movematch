@@ -7,11 +7,12 @@ import { lp, t } from '@/lib/i18n';
 import '../../app/landing.css';
 
 /** Page frame for the follow-up pages (/b/steps, /c/details) so they keep the landing page's theme. */
-export function FlowShell({ theme, progress, children }: { theme: FlowTheme | null; progress?: string; children?: React.ReactNode }) {
+/** `strip`: funnel G. On phones the steps keep the landing page's layout: the same photo strip under the logo, then the card. */
+export function FlowShell({ theme, progress, children, strip = false }: { theme: FlowTheme | null; progress?: string; children?: React.ReactNode; strip?: boolean }) {
   const locale = useLocale();
   if (!theme) return <div className="fl-blank" />;
   return (
-    <div className={`lp lp-${theme} lp-flow`}>
+    <div className={`lp lp-${theme} lp-flow${strip ? ' fl-quick' : ''}`}>
       <QaBanner />
       <div className="fl-bg" aria-hidden>
         {theme === 'photo' ? (
@@ -35,6 +36,7 @@ export function FlowShell({ theme, progress, children }: { theme: FlowTheme | nu
         <Logo href={lp(locale, '/')} />
         {progress && <span className="fl-progress">{progress}</span>}
       </header>
+      {strip && <div className="fl-strip" aria-hidden />}
       <main className="fl-main">{children}</main>
       <footer className="lp-foot">
         <div className="lp-wrap">

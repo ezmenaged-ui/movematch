@@ -502,3 +502,17 @@
 }
 
 @media (min-width: 1180px) { .q-after .q-wa { display: none; } .q-after { display: block; } }
+
+/* Funnel G steps (/g/steps, FlowShell strip): on phones, the same layout as G's landing page: logo bar, the same photo strip
+   (public/hero-g-mobile.webp, 180px), then the card. Desktop keeps the usual steps background. */
+.fl-strip { display: none; }
+@media (max-width: 1179px) {
+  .fl-quick .fl-bg { display: none; }
+  .fl-quick .fl-head { height: 56px; }
+  .fl-quick .fl-strip { display: block; position: relative; height: 180px; margin: 0;
+    background: #dfeaf5 url(/hero-g-mobile.webp) center / cover no-repeat; }
+  .fl-quick .fl-strip::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40px; background: linear-gradient(to bottom, transparent, #eaf2fa); }
+  .lp-photo.fl-quick .fl-main { padding-top: 0; margin-top: -24px; }
+  .fl-quick .wiz-card, .fl-quick .wiz-card.blueprint { padding-top: 18px; }
+  .fl-quick .q-addr-row { grid-template-columns: minmax(0, 1fr) 108px; } /* steps fields have more padding: room for "קרקע = 0" */
+}
