@@ -50,6 +50,7 @@ So an F lead **cannot be joined to an individual click**. What is reliable:
 2. GA4 → Admin → Custom definitions: event-scoped dimensions `funnel`, `variant_id`, `lead_id`, `info_choice`, `ad_group`, `click_id_type`, `utm_term`, `utm_content`.
 3. GA4 → Key events: mark `qualify_lead` (primary) and `lead_complete`; optionally `close_convert_lead`.
 4. Ads → Goals → Conversions → Import → GA4: `qualify_lead` = Primary, `lead_complete` = Secondary. Count: One.
+   **Funnel G campaigns are the exception** (owner's decision, 30 Nov 2026): G asks no date, so it never fires `qualify_lead`. Its campaign uses a campaign-specific **custom goal "G · submitted lead" = `lead_complete` only** (no code change). Don't switch a G campaign back to the account default, and don't loosen `lib/qualify.ts` for G without asking.
 5. Booked moves into Ads: set `ADS_EXPORT_KEY` (any random 24+ chars) in Vercel, then Ads → Conversions → Uploads → Schedules → HTTPS:
    `https://movematch.co.il/api/ads/conversions?k=<key>` daily, with conversion actions named exactly **MM Booked Move** (and **MM Qualified Lead** only if you don't import it from GA4, to avoid counting it twice). Rows = real leads with a gclid.
 6. Ads auto-tagging must be ON (it adds the gclid).
