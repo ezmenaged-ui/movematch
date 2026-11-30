@@ -196,7 +196,11 @@ export function QuickSteps() {
             {step === S_ROOMS && from && (
               <>
                 <h2>{q.roomsTitle}</h2>
-                <RoomsSelect value={from.rooms} onChange={(v) => { setFrom({ ...from, rooms: v }); setAddrErr({}); }} error={addrErr.rooms} />
+                <RoomsSelect value={from.rooms} onChange={(v) => {
+                  setFrom({ ...from, rooms: v }); setAddrErr({});
+                  // Picking an answer moves on by itself after a short pause (so the choice is seen); "המשך" stays for anyone who waits.
+                  setTimeout(() => { if (stepRef.current === S_ROOMS) go(S_CONTACT); }, 350);
+                }} error={addrErr.rooms} />
               </>
             )}
 
@@ -207,7 +211,8 @@ export function QuickSteps() {
                 <div className="stack">
                   <Field label={q.name} value={name} onChange={(v) => { setName(v); setErr((x) => ({ ...x, name: '' })); }} error={err.name} autoComplete="name" name="name" />
                   <PhoneField value={phone} onChange={(v) => { setPhone(v); setErr((x) => ({ ...x, phone: '' })); }} error={err.phone} name="phone" />
-                  <input className="visually-hidden" tabIndex={-1} autoComplete="off" aria-hidden name="website" value={hp} onChange={(e) => setHp(e.target.value)} />
+                  {/* Bot trap: no name or label an autofill could match (a filled trap makes the server drop the lead silently). */}
+                  <input className="visually-hidden" tabIndex={-1} autoComplete="new-password" aria-hidden data-lpignore="true" data-1p-ignore value={hp} onChange={(e) => setHp(e.target.value)} />
                   <LegalNote />
                 </div>
               </>

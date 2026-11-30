@@ -5,7 +5,7 @@ import { Field } from './fields';
 import { useT } from './Locale';
 
 /** Required yes / no switch: nothing is picked until the client taps one side. */
-function YesNo({ label, value, onChange, error }: { label: string; value: boolean | null; onChange: (v: boolean) => void; error?: string }) {
+function YesNo({ label, value, onChange, error }: { label: string; value: boolean | null; onChange: (v: boolean, el: HTMLElement) => void; error?: string }) {
   const id = useId();
   const q = useT().quick;
   return (
@@ -14,7 +14,7 @@ function YesNo({ label, value, onChange, error }: { label: string; value: boolea
         <span id={id} className="q-yn-label">{label}</span>
         <div className={`q-yn ${error ? 'invalid' : ''}`} role="radiogroup" aria-labelledby={id}>
           {([[true, q.yes], [false, q.no]] as const).map(([v, l]) => (
-            <button key={String(v)} type="button" role="radio" aria-checked={value === v} className={value === v ? 'on' : ''} onClick={() => onChange(v)}>{l}</button>
+            <button key={String(v)} type="button" role="radio" aria-checked={value === v} className={value === v ? 'on' : ''} onClick={(e) => onChange(v, e.currentTarget)}>{l}</button>
           ))}
         </div>
       </div>
@@ -38,7 +38,13 @@ export function QuickAddress({ value, onChange, errors, origin = false }: {
           error={errors.address || errors.city} autoComplete={origin ? 'street-address' : 'off'} placeholder={q.addrPh} />
         <Field label={f.floor} value={value.floor} onChange={(v) => onChange({ ...value, floor: v })} error={errors.floor} inputMode="numeric" placeholder={q.floorPh} />
       </div>
-      <YesNo label={q.elevatorQ} value={value.elevator} onChange={(v) => onChange({ ...value, elevator: v, elevator_type: '' })} error={errors.elevator} />
+      <YesNo label={q.elevatorQ} value={value.elevator} error={errors.elevator} onChange={(v, el) => {
+        onChange({ ...value, elevator: v, elevator_type: '' });
+        // Address and floor already filled: the elevator answer is the last one, so move on by itself (after a short pause,
+        // so the choice is seen). The form's own checks still run (e.g. the "no city found" reminder stops it).
+        const form = el.closest('form');
+        if ((value.address || '').trim() && value.floor.trim() && form) setTimeout(() => form.requestSubmit(), 350);
+      }} />
     </div>
   );
 }

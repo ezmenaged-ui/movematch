@@ -465,7 +465,8 @@
 .q-form .q-h { margin-bottom: 12px; }
 /* Funnel G address block (components/QuickAddress.tsx): address box wide, floor narrow, then a yes/no elevator switch. */
 .q-addr-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 12px; align-items: start; }
-.q-yn-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.q-yn-wrap { margin: 8px 0 14px; }
+.q-yn-row { display: flex; align-items: center; justify-content: flex-start; gap: 16px; flex-wrap: wrap; }
 .q-yn-label { font-size: 15px; font-weight: 600; }
 .q-yn { display: inline-flex; border: 1.5px solid var(--color-neutral-300, #cfd8e3); border-radius: 999px; padding: 3px; background: #f3f6fa; }
 .q-yn.invalid { border-color: var(--color-error); }

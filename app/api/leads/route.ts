@@ -35,7 +35,10 @@ async function sendTenderOpened(l: LeadRow) {
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'bad json' }, { status: 400 }); }
-  if (body.website) return NextResponse.json({ id: 'ok', token: 'ok' }); // honeypot
+  if (body.website) { // honeypot: logged, so a real client caught by browser autofill can be spotted
+    console.warn(`[honeypot] lead dropped: variant=${String(body.variant)} path=${String(body.landing_path || '')} ua=${(req.headers.get('user-agent') || '').slice(0, 120)}`);
+    return NextResponse.json({ id: 'ok', token: 'ok' });
+  }
   const variant = body.variant;
   if (variant !== 'a' && variant !== 'wizard' && variant !== 'form' && variant !== 'items' && variant !== 'choice' && variant !== 'quick') return NextResponse.json({ error: 'variant' }, { status: 400 });
   const p = cleanLeadInput(body);
