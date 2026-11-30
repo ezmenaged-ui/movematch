@@ -2,16 +2,17 @@
 import { t, type Locale } from './i18n';
 import { type Address, emptyAddress } from './validate';
 import type { FlowTheme } from './handoff';
+import { cityInText } from './areas';
 
 /**
  * Funnel G ("quick", variant 'quick'): four short steps, name + phone last.
- *   1 (landing card, /g/photo): from: city, street, floor, elevator or stairs only.
- *   2 to: the same four questions · 3 rooms in the current home (a dropdown) · 4 name + phone → 5 done.
+ *   1 (landing card, /g/photo): from: one free-text address box + floor, and a yes/no elevator switch.
+ *   2 to: the same three questions · 3 rooms in the current home (a dropdown) · 4 name + phone → 5 done.
  * No date, no video, no item list, no house number, no parking (shorter on purpose, since 30 Nov 2026).
  * Until step 4 nothing is on the server: the answers live in this browser draft. Step 4 creates the lead and completes it.
  */
 export type QuickDraft = { from: Address; to: Address; step: number; theme: FlowTheme; landing: string; t: number };
-const KEY = 'mm_quick_g2';
+const KEY = 'mm_quick_g3';
 const MAX_AGE = 3 * 864e5;
 
 export const emptyQuickAddress = (): Address => ({ ...emptyAddress() });
@@ -30,16 +31,26 @@ export function clearQuick() {
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }
 }
 
-/** One address: city, street, floor, elevator or stairs (no elevator size in G). */
-export function validateQuick(a: Address, locale: Locale = 'he'): Partial<Record<keyof Address, string>> {
-  const m = t(locale).msg;
+/**
+ * One address: the address text (street, number and city in one box), floor, elevator yes/no.
+ * `cityWarned`: the city was not recognised once already, so let them continue (small places are not in our list).
+ */
+export function validateQuick(a: Address, locale: Locale = 'he', cityWarned = false): Partial<Record<keyof Address, string>> {
+  const m = t(locale).msg, q = t(locale).quick;
   const e: Partial<Record<keyof Address, string>> = {};
-  if (!a.city.trim()) e.city = m.city;
-  if (!(a.street || '').trim()) e.street = m.street;
+  const text = (a.address || '').trim();
+  if (!text) e.address = q.addressErr;
+  else if (!cityInText(text) && !cityWarned) e.city = q.cityErr;
   if (!a.floor.trim()) e.floor = m.floor;
-  if (a.elevator == null) e.elevator = m.elevator;
+  if (a.elevator == null) e.elevator = q.elevatorErr;
   return e;
 }
 
-/** What is saved on the lead: `address` = the street (no house number in G). */
-export const quickAddr = (a: Address) => ({ ...a, street: (a.street || '').trim(), number: '', address: (a.street || '').trim(), elevator: a.elevator ?? false, elevator_type: '' as const });
+/**
+ * What is saved on the lead: `address` = the full text the client typed; `city` = the city found in it (lib/areas.ts →
+ * cityInText), which routes the lead to the movers of that area. No city found → '' and the operator routes it by hand.
+ */
+export const quickAddr = (a: Address) => {
+  const text = (a.address || '').trim();
+  return { ...a, city: cityInText(text), street: '', number: '', address: text, elevator: a.elevator ?? false, elevator_type: '' as const };
+};

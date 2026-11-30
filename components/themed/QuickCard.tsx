@@ -10,7 +10,7 @@ import { QuickAddress } from '../QuickAddress';
 import { HlTitle } from './HlTitle';
 
 /**
- * Funnel G, step 1, inside the landing card: where they move from (city, street, floor, elevator or stairs).
+ * Funnel G, step 1, inside the landing card: where they move from (one address box, floor, elevator yes / no).
  * Nothing is sent to the server here: the answers are kept in the browser (lib/quick.ts) and /g/steps asks the rest.
  */
 export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: Entry; locale?: Locale }) {
@@ -19,6 +19,7 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
   const [from, setFrom] = useState<Address>(emptyQuickAddress);
   const [err, setErr] = useState<Partial<Record<keyof Address, string>>>({});
   const [busy, setBusy] = useState(false);
+  const [warned, setWarned] = useState(false); // the "no city found" reminder was shown once for this text
 
   useEffect(() => {
     setEntry(entry); getAttribution(); // keep the ad click (gclid, UTMs) for this visitor
@@ -29,7 +30,8 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const er = validateQuick(from, locale);
+    const er = validateQuick(from, locale, warned);
+    if (er.city) setWarned(true);
     setErr(er);
     if (Object.keys(er).length) {
       requestAnimationFrame(() => document.querySelector('.q-form [aria-invalid="true"], .q-form .invalid')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
@@ -46,7 +48,7 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
     <form className="lp-card lp-form q-form" onSubmit={submit} noValidate>
       <h2 className="lp-card-title"><HlTitle parts={d.quick.title} /></h2>
       <h3 className="q-h">{d.quick.fromH}</h3>
-      <QuickAddress value={from} onChange={(a) => { setFrom(a); setErr({}); }} errors={err} origin />
+      <QuickAddress value={from} onChange={(a) => { if (a.address !== from.address) setWarned(false); setFrom(a); setErr({}); }} errors={err} origin />
       <button type="submit" className="lp-btn" aria-busy={busy} disabled={busy}>
         <span>{d.quick.next}</span> <ArrowLeft size={24} strokeWidth={2.25} aria-hidden />
       </button>

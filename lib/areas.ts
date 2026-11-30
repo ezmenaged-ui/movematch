@@ -74,3 +74,27 @@ export const cleanAreas = (list: unknown[]): Area[] => AREAS.filter((a) => list.
 
 /** Cities we recognise in an area (list order), for the admin routing view. Border cities appear in each of their areas. */
 export const citiesOfArea = (area: Area): string[] => Object.keys(CITY_AREAS).filter((c) => CITY_AREAS[c].includes(area));
+
+/**
+ * The city inside a free-text address ("הרצל 5, חיפה" → "חיפה"), as the list name; '' when none is recognised.
+ * Used by funnel G, which asks one address box instead of city + street. People write "street number, city", so the match
+ * that ends last wins ("יפו 10, ירושלים" → ירושלים, not the street יפו); on a tie the longer name wins.
+ */
+export function cityInText(text: string | null | undefined): string {
+  const t = ' ' + norm(text || '').replace(/\s*-\s*/g, ' ').replace(/[,.;()]/g, ' ') + ' ';
+  let best = '', bestEnd = -1, bestLen = 0;
+  for (const name of [...Object.keys(CITY_AREAS), ...Object.keys(ALIASES)]) {
+    const key = norm(name).replace(/\s*-\s*/g, ' ');
+    let from = 0, i: number;
+    while ((i = t.indexOf(key, from)) !== -1) {
+      from = i + 1;
+      const before = t[i - 1], after = t[i + key.length];
+      if (/[א-ת]/.test(before || '') || /[א-ת]/.test(after || '')) continue; // part of a longer word
+      const end = i + key.length;
+      if (end > bestEnd || (end === bestEnd && key.length > bestLen)) { best = name; bestEnd = end; bestLen = key.length; }
+    }
+  }
+  if (!best) return '';
+  if (CITY_AREAS[best]) return best;
+  return ALIASES[best] || best;
+}

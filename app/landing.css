@@ -463,3 +463,12 @@
   .lp-photo .lp-hero:has(.q-form) { background: linear-gradient(#e6f1fb, #f4f8fc); }
 }
 .q-form .q-h { margin-bottom: 12px; }
+/* Funnel G address block (components/QuickAddress.tsx): address box wide, floor narrow, then a yes/no elevator switch. */
+.q-addr-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 12px; align-items: start; }
+.q-yn-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.q-yn-label { font-size: 15px; font-weight: 600; }
+.q-yn { display: inline-flex; border: 1.5px solid var(--color-neutral-300, #cfd8e3); border-radius: 999px; padding: 3px; background: #f3f6fa; }
+.q-yn.invalid { border-color: var(--color-error); }
+.q-yn button { min-width: 72px; min-height: 40px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-weight: 700; color: var(--color-neutral-700, #4b5563); cursor: pointer; }
+.q-yn button.on { background: var(--lp-blue, #1769e0); color: #fff; box-shadow: 0 2px 6px rgba(16, 52, 99, .2); }
+.q-yn button:focus-visible { outline: 2px solid var(--lp-blue, #1769e0); outline-offset: 2px; }

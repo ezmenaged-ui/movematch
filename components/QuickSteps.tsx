@@ -54,6 +54,7 @@ export function QuickSteps() {
   const [err, setErr] = useState<Record<string, string>>({});
   const [fail, setFail] = useState('');
   const [busy, setBusy] = useState(false);
+  const [warned, setWarned] = useState(false); // the "no city found" reminder was shown once for the destination text
   const [ref, setRef] = useState<LeadRef | null>(null);
   const stepRef = useRef(step);
   stepRef.current = step;
@@ -68,7 +69,7 @@ export function QuickSteps() {
 
   useEffect(() => {
     const d = loadQuick();
-    if (d && !Object.keys(validateQuick(d.from)).length) {
+    if (d && !Object.keys(validateQuick(d.from, 'he', true)).length) {
       setFrom(d.from); setTo(d.to || emptyQuickAddress()); setLanding(d.landing || '/g/photo');
       setStep(Math.max(S_TO, Math.min(d.step || S_TO, S_CONTACT)));
       setReady(true);
@@ -118,7 +119,8 @@ export function QuickSteps() {
     setFail('');
     if (!from) return;
     if (step === S_TO) {
-      const er = validateQuick(to);
+      const er = validateQuick(to, 'he', warned);
+      if (er.city) setWarned(true);
       setAddrErr(er);
       if (!Object.keys(er).length) go(S_ROOMS);
       return;
@@ -135,16 +137,17 @@ export function QuickSteps() {
       setErr(er);
       if (Object.keys(er).length) return;
       // Reached by Back/Forward without the earlier checks: send them to the step that is missing.
-      if (Object.keys(validateQuick(to)).length) { go(S_TO); setAddrErr(validateQuick(to)); return; }
+      if (Object.keys(validateQuick(to, 'he', true)).length) { go(S_TO); setAddrErr(validateQuick(to, 'he', true)); return; }
       if (!from.rooms) { go(S_ROOMS); setAddrErr({ rooms: MSG.rooms }); return; }
       setBusy(true);
       try {
         const fields = { name: name.trim(), phone: normalizePhone(phone) };
         const details = { move_from: quickAddr(from), move_to: quickAddr(to) };
+        const fromCity = details.move_from.city;
         let r = ref;
         if (r) { try { await updateLead(r, fields); } catch (x) { if (!(x instanceof LeadGoneError)) throw x; r = null; } }
         if (!r) {
-          r = await createLead('quick', { ...fields, ...details, city: from.city.trim(), theme: THEME, status: 'partial', furthest_step: S_CONTACT }, hp);
+          r = await createLead('quick', { ...fields, ...details, city: fromCity, theme: THEME, status: 'partial', furthest_step: S_CONTACT }, hp);
           setRef(r);
           const fp = funnelParams(FUNNEL, THEME);
           track('lead_created', fp);
@@ -161,7 +164,7 @@ export function QuickSteps() {
 
   if (!ready) return <FlowShell theme={null} />;
   const roomsLabel = (v?: string) => (v ? T.opts.rooms[v]?.label || '' : '');
-  const addrLine = (a: Address) => [a.city, a.street, a.floor && w.floorN(a.floor), a.elevator === true ? T.fields.hasElevator : a.elevator === false ? T.fields.stairsOnly : ''].filter(Boolean).join(' · ');
+  const addrLine = (a: Address) => [a.address, a.floor && w.floorN(a.floor), a.elevator === true ? T.fields.hasElevator : a.elevator === false ? T.fields.stairsOnly : ''].filter(Boolean).join(' · ');
 
   return (
     <FlowShell theme={THEME} progress={from ? `${step}/${TOTAL}` : undefined}>
@@ -186,7 +189,7 @@ export function QuickSteps() {
             {step === S_TO && (
               <>
                 <h2>{q.toH}</h2>
-                <QuickAddress value={to} onChange={(a) => { setTo(a); setAddrErr({}); }} errors={addrErr} />
+                <QuickAddress value={to} onChange={(a) => { if (a.address !== to.address) setWarned(false); setTo(a); setAddrErr({}); }} errors={addrErr} />
               </>
             )}
 
