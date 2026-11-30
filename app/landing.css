@@ -478,9 +478,11 @@
 @media (max-width: 1179px) {
   .lp-hero:has(.q-form) .ph-top { height: 56px; }
   .lp-hero:has(.q-form) .ph-media { height: 230px; }
-  /* zoomed out: the photo is drawn at 84% of the width (right-aligned) and its left edge fades into the background */
-  .lp-hero:has(.q-form) .ph-media img { width: 84%; margin-inline-end: auto; object-position: 50% 26%;
-    -webkit-mask-image: linear-gradient(to left, transparent 0, #000 22%); mask-image: linear-gradient(to left, transparent 0, #000 22%); }
+  /* G's own phone photo (public/hero-g-mobile.webp, owner's edit of the hero photo with a real skyline instead of the pale
+     block kept empty for the desktop form), cropped to the movers' upper bodies. A background, so a phone never gets the desktop photo. */
+  .lp-hero:has(.q-form) .ph-media picture { display: none; }
+  .lp-hero:has(.q-form) .ph-media { background: #dfeaf5 url(/hero-g-mobile.webp) center / cover no-repeat; }
+  .lp-hero:has(.q-form) .ph-media::after { height: 40px; }
   .lp-hero:has(.q-form) .ph-grid { gap: 8px; margin-top: -18px; }
   .lp-hero:has(.q-form) h1 { margin-bottom: 6px; }
   .ph-card .lp-card.q-form { padding: 16px 16px 12px; }
