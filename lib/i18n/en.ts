@@ -415,7 +415,7 @@ export const en: Dict = {
     roomsPick: 'Choose from the list',
     roomsHint: 'Including the living room: 2 bedrooms and a living room = 3 rooms.',
     contactTitle: 'Where should we send your quotes?',
-    contactSub: 'Leave your name and phone and we will send you exact quotes from rated movers in your area.',
+    contactSub: 'For exact quotes from rated movers.',
     name: 'Full name',
     send: 'Send me quotes',
     sumRooms: 'Rooms',

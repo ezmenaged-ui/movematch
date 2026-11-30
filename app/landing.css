@@ -515,4 +515,11 @@
   .lp-photo.fl-quick .fl-main { padding-top: 0; margin-top: -24px; }
   .fl-quick .wiz-card, .fl-quick .wiz-card.blueprint { padding-top: 18px; }
   .fl-quick .q-addr-row { grid-template-columns: minmax(0, 1fr) 108px; } /* steps fields have more padding: room for "קרקע = 0" */
+  /* the next button must be above the fold on every G step: smaller headings, a shorter subtitle */
+  .fl-quick .wiz-card h1, .fl-quick .wiz-card h2 { font-size: 23px; margin-bottom: 12px; }
+  .fl-quick .lead-sub { font-size: 15px; margin: -4px 0 12px; }
+  .fl-quick .wiz-actions { margin-top: 18px; }
 }
+.q-contact { align-items: start; }
+.q-legal { margin-top: 12px; font-size: 12.5px; }
+

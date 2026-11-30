@@ -208,13 +208,13 @@ export function QuickSteps() {
               <>
                 <h2>{q.contactTitle}</h2>
                 <p className="lead-sub">{q.contactSub}</p>
-                <div className="stack">
+                {/* Name and phone side by side, consent text under the send button: the button must stay above the fold on phones. */}
+                <div className="row-2 q-contact">
                   <Field label={q.name} value={name} onChange={(v) => { setName(v); setErr((x) => ({ ...x, name: '' })); }} error={err.name} autoComplete="name" name="name" />
                   <PhoneField value={phone} onChange={(v) => { setPhone(v); setErr((x) => ({ ...x, phone: '' })); }} error={err.phone} name="phone" />
-                  {/* Bot trap: no name or label an autofill could match (a filled trap makes the server drop the lead silently). */}
-                  <input className="visually-hidden" tabIndex={-1} autoComplete="new-password" aria-hidden data-lpignore="true" data-1p-ignore value={hp} onChange={(e) => setHp(e.target.value)} />
-                  <LegalNote />
                 </div>
+                {/* Bot trap: no name or label an autofill could match (a filled trap makes the server drop the lead silently). */}
+                <input className="visually-hidden" tabIndex={-1} autoComplete="new-password" aria-hidden data-lpignore="true" data-1p-ignore value={hp} onChange={(e) => setHp(e.target.value)} />
               </>
             )}
 
@@ -245,6 +245,8 @@ export function QuickSteps() {
                 </button>
               </div>
             )}
+            {/* Consent ("בלחיצה…") right under the send button, still before the client presses it. */}
+            {step === S_CONTACT && <LegalNote className="q-legal" />}
           </form>
         </Blueprint>
       </div>
