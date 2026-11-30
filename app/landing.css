@@ -453,7 +453,7 @@
 @media (min-width: 1180px) {
   /* G's card holds two addresses, taller than the photo: the hero grows with the card instead of a fixed photo ratio. */
   .lp-photo .lp-hero:has(.q-form) { aspect-ratio: auto; min-height: calc(100vw * 828 / 1672); }
-  .lp-hero:has(.q-form) .ph-grid { position: relative; inset: auto; padding: calc(100vw * 828 / 1672 * .155) 0 3vw; }
+  .lp-hero:has(.q-form) .ph-grid { position: relative; inset: auto; padding: calc(100vw * 828 / 1672 * .23) 0 3vw; } /* card a little lower */
   .ph-card:has(.q-form) { position: relative; top: auto; right: auto; height: auto; margin-right: 17.8%; }
   .ph-card .lp-card.q-form { height: auto; display: block; }
   .lp-hero:has(.q-form) .ph-copy { top: calc(100vw * 828 / 1672 * .21); }
@@ -489,13 +489,14 @@
   .q-form .q-h { margin-bottom: 4px; }
   .q-form .stack { gap: 8px; }
   .q-form .q-yn-wrap { margin: 12px 0 18px; } /* room above and below the elevator row */
-  .lp-hero:has(.q-form) .ph-mobile-points { margin-top: 26px; } /* the two icons sit further below the card */
+  /* the two icons start below the fold on every phone: the gap grows with the screen height (svh = with the browser bars shown) */
+  .lp-hero:has(.q-form) .ph-mobile-points { margin-top: max(48px, calc(100svh - 600px)); }
   .q-form .lp-secure { margin-top: 8px; }
   /* WhatsApp sits in the card, right under "המשך", instead of floating (so it is always on the page and never covers the button) */
   main:has(.q-form) .wa-float { display: none; }
-  .q-after { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  .q-after { display: flex; align-items: center; gap: 12px; margin-top: 14px; } /* WhatsApp a little further below "המשך" */
   .q-after .lp-secure { flex: 1; margin: 0; }
-  .q-wa { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 999px; background: #1f9e4f; color: #fff;
+  .q-wa { display: grid; place-items: center; width: 58px; height: 58px; flex: none; border-radius: 999px; background: #1f9e4f; color: #fff;
     box-shadow: 0 8px 18px rgba(23, 128, 63, .3), 0 2px 5px rgba(0, 0, 0, .1); }
   .q-wa:active { background: #17803f; }
   .q-wa:focus-visible { outline: 3px solid #7fd6a0; outline-offset: 3px; }
@@ -514,12 +515,24 @@
   .fl-quick .fl-strip::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40px; background: linear-gradient(to bottom, transparent, #eaf2fa); }
   .lp-photo.fl-quick .fl-main { padding-top: 0; margin-top: -24px; }
   .fl-quick .wiz-card, .fl-quick .wiz-card.blueprint { padding-top: 18px; }
-  .fl-quick .q-addr-row { grid-template-columns: minmax(0, 1fr) 108px; } /* steps fields have more padding: room for "קרקע = 0" */
   /* the next button must be above the fold on every G step: smaller headings, a shorter subtitle */
   .fl-quick .wiz-card h1, .fl-quick .wiz-card h2 { font-size: 23px; margin-bottom: 12px; }
   .fl-quick .lead-sub { font-size: 15px; margin: -4px 0 12px; }
   .fl-quick .wiz-actions { margin-top: 18px; }
 }
 .q-contact { align-items: start; }
+.fl-quick .q-addr-row { grid-template-columns: minmax(0, 1fr) 108px; } /* steps fields have more padding: room for "קרקע = 0" */
 .q-legal { margin-top: 12px; font-size: 12.5px; }
 
+/* Funnel G desktop (owner, 30 Nov 2026): card 75px lower and 25px further left; the headline block starts level with the
+   card, a little smaller and narrower so it stays off the greenery; the two icons smaller, right under the text, on the sky. */
+@media (min-width: 1180px) {
+  .lp-hero:has(.q-form) .ph-grid { padding-top: calc(100vw * 828 / 1672 * .23 + 75px); }
+  .ph-card:has(.q-form) { margin-right: calc(17.8% + 25px); }
+  .lp-hero:has(.q-form) .ph-copy { top: calc(100vw * 828 / 1672 * .23 + 75px + .6vw); right: calc(55% + 48px); width: 31%; }
+  .lp-photo .lp-hero:has(.q-form) h1 { font-size: 3.3vw; }
+  .lp-photo .lp-hero:has(.q-form) .lp-sub { font-size: 1.3vw; max-width: 23vw; margin-inline-end: auto; margin-inline-start: 0; } /* wraps before the plant */
+  .lp-hero:has(.q-form) .ph-copy .ph-points { margin-top: 1.6vw; margin-inline-start: 0; max-width: 15vw; }
+  .lp-hero:has(.q-form) .ph-copy .ph-points li { font-size: .95vw; }
+  .lp-hero:has(.q-form) .ph-copy .ph-points svg { width: 2vw; height: 2vw; }
+}

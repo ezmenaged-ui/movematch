@@ -106,7 +106,8 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt }: P) {
       <section className="lp-hero">
         <div className="ph-media">
           <picture>
-            <source media="(min-width: 1180px)" srcSet="/hero-real-800.webp 836w, /hero-real-1600.webp 1672w" sizes="100vw" />
+            {/* Funnel G's desktop photo: the owner's edit with a real skyline (phones use a background strip, see landing.css). */}
+            <source media="(min-width: 1180px)" srcSet={funnel === 'g' ? '/hero-g-desktop.webp 1782w' : '/hero-real-800.webp 836w, /hero-real-1600.webp 1672w'} sizes="100vw" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hero-real-mobile.webp" width={392} height={628} alt={d.hero.heroAlt} fetchPriority="high" />
           </picture>
