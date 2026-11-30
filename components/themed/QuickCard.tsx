@@ -59,7 +59,7 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
         <p className="lp-secure"><span>{d.card.secure}</span></p>
         <a className="q-wa" href={floatWaUrl(locale)} target="_blank" rel="noopener noreferrer" aria-label={d.waFloat.aria}
           onClick={() => track('wa_cta_click', { ...funnelParams('g', 'photo'), landing_page: 'g', placement: 'g_card' })}>
-          <WhatsAppIcon size={26} />
+          <WhatsAppIcon size={32} />
         </a>
       </div>
     </form>

@@ -489,13 +489,14 @@
   .q-form .q-h { margin-bottom: 4px; }
   .q-form .stack { gap: 8px; }
   .q-form .q-yn-wrap { margin: 12px 0 18px; } /* room above and below the elevator row */
-  .lp-hero:has(.q-form) .ph-mobile-points { margin-top: 26px; } /* the two icons sit further below the card */
+  /* the two icons start below the fold on every phone: the gap grows with the screen height (svh = with the browser bars shown) */
+  .lp-hero:has(.q-form) .ph-mobile-points { margin-top: max(48px, calc(100svh - 600px)); }
   .q-form .lp-secure { margin-top: 8px; }
   /* WhatsApp sits in the card, right under "המשך", instead of floating (so it is always on the page and never covers the button) */
   main:has(.q-form) .wa-float { display: none; }
-  .q-after { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+  .q-after { display: flex; align-items: center; gap: 12px; margin-top: 14px; } /* WhatsApp a little further below "המשך" */
   .q-after .lp-secure { flex: 1; margin: 0; }
-  .q-wa { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 999px; background: #1f9e4f; color: #fff;
+  .q-wa { display: grid; place-items: center; width: 58px; height: 58px; flex: none; border-radius: 999px; background: #1f9e4f; color: #fff;
     box-shadow: 0 8px 18px rgba(23, 128, 63, .3), 0 2px 5px rgba(0, 0, 0, .1); }
   .q-wa:active { background: #17803f; }
   .q-wa:focus-visible { outline: 3px solid #7fd6a0; outline-offset: 3px; }
