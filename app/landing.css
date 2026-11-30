@@ -462,3 +462,4 @@
   .lp-hero:has(.q-form) .ph-media { height: calc(100vw * 828 / 1672); bottom: auto; }
   .lp-photo .lp-hero:has(.q-form) { background: linear-gradient(#e6f1fb, #f4f8fc); }
 }
+.q-form .q-h { margin-bottom: 12px; }

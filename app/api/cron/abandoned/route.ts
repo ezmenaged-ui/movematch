@@ -15,8 +15,8 @@ const STEP: Record<string, string[]> = {
   items: ['', 'פרטים (עמוד ראשון)', 'מאיפה', 'לאן', 'מתי', 'פריטים', 'סרטונים'],
   form: ['', 'פרטים (עמוד ראשון)', 'טופס הפרטים'],
   chat: ['', 'מאיפה', 'לאן', 'מתי', 'סרטון', 'שם'],
-  // G: the lead is saved on the details step (4) with every detail; it stops there only while the video uploads.
-  quick: ['', 'כתובות', 'מתי', 'סרטון', 'פרטים (הסרטון עדיין עלה)'],
+  // G: the lead is created and completed on the details step (4); it stays there only if completing it failed.
+  quick: ['', 'מאיפה', 'לאן', 'חדרים', 'פרטים'],
 };
 const fmt = (d: string) => new Date(d).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' });
 

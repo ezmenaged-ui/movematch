@@ -1,26 +1,25 @@
 'use client';
 import { t, type Locale } from './i18n';
-import { type Address, emptyAddress, emptyWhen, type When } from './validate';
+import { type Address, emptyAddress } from './validate';
 import type { FlowTheme } from './handoff';
 
 /**
- * Funnel G ("quick", variant 'quick'): the client answers everything first and leaves name + phone last.
- *   1 (landing card, /g/photo): from + to: city, street, floor, elevator (with an elevator: its size); rooms for the origin.
- *   2 when · 3 video (kept in the browser, required) · 4 name + phone (the lead is created here, then the video uploads)
- *   5 done (the lead is marked complete once the video has uploaded, or after UPLOAD_WAIT_MS at the latest).
- * Until step 4 nothing is on the server: the answers live in this browser draft.
- * No house number and no parking question (shorter on purpose); movers see "street" and floor/elevator.
+ * Funnel G ("quick", variant 'quick'): four short steps, name + phone last.
+ *   1 (landing card, /g/photo): from: city, street, floor, elevator or stairs only.
+ *   2 to: the same four questions · 3 rooms in the current home (a dropdown) · 4 name + phone → 5 done.
+ * No date, no video, no item list, no house number, no parking (shorter on purpose, since 30 Nov 2026).
+ * Until step 4 nothing is on the server: the answers live in this browser draft. Step 4 creates the lead and completes it.
  */
-export type QuickDraft = { from: Address; to: Address; when: When; priority: number; step: number; theme: FlowTheme; landing: string; t: number };
-const KEY = 'mm_quick_g1';
+export type QuickDraft = { from: Address; to: Address; step: number; theme: FlowTheme; landing: string; t: number };
+const KEY = 'mm_quick_g2';
 const MAX_AGE = 3 * 864e5;
 
-export const emptyQuickAddress = (origin = false): Address => ({ ...emptyAddress(), ...(origin ? { rooms: '' as const } : {}) });
+export const emptyQuickAddress = (): Address => ({ ...emptyAddress() });
 
 export function loadQuick(): QuickDraft | null {
   try {
     const d: QuickDraft | null = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (d && d.from && d.to && Date.now() - d.t < MAX_AGE) return { ...d, when: d.when || emptyWhen(), priority: d.priority || 3 };
+    if (d && d.from && d.to && Date.now() - d.t < MAX_AGE) return d;
   } catch { /* private mode */ }
   return null;
 }
@@ -31,21 +30,16 @@ export function clearQuick() {
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }
 }
 
-/** Page-1 checks for one address: city, street, floor, elevator (+ its size); rooms for the origin. */
-export function validateQuick(a: Address, origin: boolean, locale: Locale = 'he'): Partial<Record<keyof Address, string>> {
+/** One address: city, street, floor, elevator or stairs (no elevator size in G). */
+export function validateQuick(a: Address, locale: Locale = 'he'): Partial<Record<keyof Address, string>> {
   const m = t(locale).msg;
   const e: Partial<Record<keyof Address, string>> = {};
-  if (origin && !a.rooms) e.rooms = m.rooms;
   if (!a.city.trim()) e.city = m.city;
   if (!(a.street || '').trim()) e.street = m.street;
   if (!a.floor.trim()) e.floor = m.floor;
   if (a.elevator == null) e.elevator = m.elevator;
-  if (a.elevator === true && !a.elevator_type) e.elevator_type = m.elevatorType;
   return e;
 }
 
 /** What is saved on the lead: `address` = the street (no house number in G). */
-export const quickAddr = (a: Address) => ({ ...a, street: (a.street || '').trim(), number: '', address: (a.street || '').trim(), elevator: a.elevator ?? false });
-
-/** After name + phone, wait at most this long for the video upload before the lead is marked complete anyway. */
-export const UPLOAD_WAIT_MS = 120_000;
+export const quickAddr = (a: Address) => ({ ...a, street: (a.street || '').trim(), number: '', address: (a.street || '').trim(), elevator: a.elevator ?? false, elevator_type: '' as const });

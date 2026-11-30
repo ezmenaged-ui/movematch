@@ -15,8 +15,8 @@ const FUNNELS = [
   { v: 'form', letter: 'C', name: 'טופס בעמוד אחד', steps: ['פרטים', 'טופס הפרטים'] },
   { v: 'items', letter: 'D', name: 'אשף עם פריטים וסרטונים', steps: ['פרטים', 'מאיפה', 'לאן', 'מתי', 'פריטים', 'סרטונים'] },
   { v: 'choice', letter: 'E', name: 'אשף עם בחירה: סרטון או פריטים', steps: ['פרטים', 'מאיפה', 'לאן', 'מתי', 'סרטון או פריטים'] },
-  // G asks for name and phone last: the lead is saved on step 4, so it only exists once steps 1-3 are done.
-  { v: 'quick', letter: 'G', name: 'מהיר: כתובות, מתי, סרטון, פרטים בסוף', steps: ['כתובות', 'מתי', 'סרטון', 'פרטים'] },
+  // G asks for name and phone last: the lead is saved (and completed) on step 4, so it only exists once steps 1-3 are done.
+  { v: 'quick', letter: 'G', name: 'מהיר: מאיפה, לאן, חדרים, פרטים בסוף', steps: ['מאיפה', 'לאן', 'חדרים', 'פרטים'] },
 ] as const;
 const RANGES = [{ d: '7', label: '7 ימים' }, { d: '30', label: '30 יום' }, { d: '90', label: '90 יום' }, { d: 'all', label: 'הכול' }];
 const THEME: Record<string, string> = { photo: 'צילום', art: 'איור' };
