@@ -47,6 +47,6 @@ export async function markQualified(l: LeadRow): Promise<Qualification & { newly
   return { ...q, newly: data === true };
 }
 
-/** GA4 "funnel" value for a lead, from the stored variant (D = items, E = choice, F = chat). */
+/** GA4 "funnel" value for a lead, from the stored variant (D = items, E = choice, F = chat, G = quick). */
 export const funnelOf = (variant: string) =>
-  ({ a: 'a', wizard: 'b', form: 'c', items: 'd', choice: 'e', chat: 'f' } as Record<string, string>)[variant] || variant;
+  ({ a: 'a', wizard: 'b', form: 'c', items: 'd', choice: 'e', chat: 'f', quick: 'g' } as Record<string, string>)[variant] || variant;

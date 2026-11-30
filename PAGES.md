@@ -2,7 +2,7 @@
 
 Domain: `movematch.co.il`. Everything below hangs off that domain.
 
-## 1. Funnels (10): 5 flows × 2 designs
+## 1. Funnels (11): 5 flows × 2 designs, plus G (photo only)
 
 Each funnel starts on its landing page, where the client gives name and phone (the lead is saved right there). Then it continues on the funnel's own follow-up page. **photo** = real-photo design, **art** = illustrated design.
 
@@ -18,6 +18,7 @@ Each funnel starts on its landing page, where the client gives name and phone (t
 | 8 | D · art | `/d/art` | `/d/steps` | Same as D, illustrated design. |
 | 9 | E · photo | `/e/photo` | `/e/steps` | Same wizard as D up to "when", then **one information page**: the client picks a full ~3-minute walk-through video of the apartment **or** the item list (that one is required; the other can be added as an optional extra). Videos under 3 minutes get a warning but can still be sent. Adding the other one too earns ₪50 off. On desktop, a video filmed on the phone via the QR code sends the client back to the computer to finish (like D). |
 | 10 | E · art | `/e/art` | `/e/steps` | Same as E, illustrated design. |
+| 11 | G · photo | `/g/photo` | `/g/steps` | **Quick, details last.** The landing card itself is page 1: from (home size, city, street, floor, elevator → its size) and to (city, street, floor, elevator → size). No house number, no parking. Then date → **required video** → name + phone. Nothing is saved until name + phone: the answers wait in the browser (`lib/quick.ts`), the video is held in the browser and uploads right after the lead is created, and the lead is marked complete (movers alerted, video attached) once the upload finishes, or after 2 minutes at the latest. Desktop has no QR "film on the phone" option (there is no lead yet to attach it to). Variant `quick` (migration 030). Hebrew only; `/g` → `/g/photo`; test copy `/qa/g/photo`. A partial G lead resumed from `/t/<code>/continue` asks only for the video. |
 
 **/f · E with a WhatsApp option** (`app/f/page.tsx`): funnel E's photo landing page, unchanged, plus a WhatsApp block at the top of the
 lead card ("רוצים לספר לנו על המעבר בוואטסאפ?", green "המשיכו בוואטסאפ" button, then "או השאירו פרטים כאן" above E's form).
@@ -71,7 +72,7 @@ usual "tender opened" message and the operator gets the alert (phone + email), b
 see the lead in their panel (`entry = 'home'`, migration 023). Real ones are forwarded by hand from `/admin`.
 To make the homepage live: set `HOME_LEADS_LIVE=1` in Vercel and redeploy.
 
-**Test area `/qa`** (also `/QA`): a menu of all 10 funnels at `/qa/<funnel>/<theme>` (e.g. `/qa/b/art`; `/qa/b` → photo).
+**Test area `/qa`** (also `/QA`): a menu of all 11 funnels at `/qa/<funnel>/<theme>` (e.g. `/qa/b/art`; `/qa/b` → photo).
 Safe to send to anyone: the lead is saved as a test lead (`entry = 'qa'`), the operator gets the **email only**, and **no WhatsApp
 or SMS goes to anyone** (not the phone entered, not movers, not the operator). It skips the 30-day phone rule, sends no
 GA4 / Google Ads events, and every page shows a purple "סביבת בדיקות" strip. Not indexed by Google.

@@ -168,6 +168,7 @@ export async function ContinueView({ code, locale }: { code: string; locale: Loc
   if (!t || !t.resume || t.variant === 'a') redirect(lp(locale, `/t/${code}`));
   if (locale === 'he' && t.lang === 'en') redirect(`/en/t/${code}/continue`);
   // English: only D and E have English steps; anything else continues in English as E (same questions).
-  const funnel = t.variant === 'wizard' ? 'b' : t.variant === 'items' ? 'd' : t.variant === 'choice' || t.variant === 'chat' ? 'e' : 'c';
+  // G (quick): its lead already has the addresses and date, so /g/steps asks only for the video.
+  const funnel = t.variant === 'wizard' ? 'b' : t.variant === 'items' ? 'd' : t.variant === 'choice' || t.variant === 'chat' ? 'e' : t.variant === 'quick' ? 'g' : 'c';
   return <ResumeLead funnel={locale === 'en' && funnel !== 'd' ? 'e' : funnel} lead={t.resume} />;
 }

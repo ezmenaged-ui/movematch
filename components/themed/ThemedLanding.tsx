@@ -2,6 +2,7 @@ import { Award, Globe, ShieldCheck, Star, Timer } from 'lucide-react';
 import type { Funnel } from '@/lib/handoff';
 import type { Theme } from '../CallbackForm';
 import { LeadCard } from './LeadCard';
+import { QuickCard } from './QuickCard';
 import { Logo, Swoosh } from './Logo';
 import { HlTitle } from './HlTitle';
 import '../../app/landing.css';
@@ -120,7 +121,9 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt }: P) {
             <p className="lp-sub">{d.hero.subPhoto}</p>
             <Points locale={locale} />
           </div>
-          <div className="ph-card"><LeadCard funnel={funnel} theme="photo" entry={entry} whatsapp={whatsapp} locale={locale} /></div>
+          <div className="ph-card">{funnel === 'g'
+            ? <QuickCard entry={entry} locale={locale} /> /* G: page 1 (from / to) is the card itself */
+            : <LeadCard funnel={funnel} theme="photo" entry={entry} whatsapp={whatsapp} locale={locale} />}</div>
           <Points mobile locale={locale} />
         </div>
       </section>

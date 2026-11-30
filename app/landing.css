@@ -443,3 +443,22 @@
 :root[dir='ltr'] .it-step { flex-direction: row-reverse; } /* quantity reads − 0 + */
 :root[dir='ltr'] [class*='lucide-arrow-left'], :root[dir='ltr'] [class*='lucide-arrow-right'],
 :root[dir='ltr'] [class*='lucide-chevron-left'], :root[dir='ltr'] [class*='lucide-chevron-right'] { transform: scaleX(-1); }
+
+/* Funnel G (components/themed/QuickCard.tsx): page 1 = two address blocks inside the landing card. */
+.q-form .q-addr { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+.q-form .q-addr + .q-addr { border-top: 1px solid #e7edf4; padding-top: 16px; }
+.q-form .q-h { font-size: 19px; font-weight: 800; margin: 0 0 10px; padding: 0; }
+.q-form .stack { gap: 14px; }
+.q-form .lp-btn { margin-top: 4px; }
+@media (min-width: 1180px) {
+  /* G's card holds two addresses, taller than the photo: the hero grows with the card instead of a fixed photo ratio. */
+  .lp-photo .lp-hero:has(.q-form) { aspect-ratio: auto; min-height: calc(100vw * 828 / 1672); }
+  .lp-hero:has(.q-form) .ph-grid { position: relative; inset: auto; padding: calc(100vw * 828 / 1672 * .155) 0 3vw; }
+  .ph-card:has(.q-form) { position: relative; top: auto; right: auto; height: auto; margin-right: 17.8%; }
+  .ph-card .lp-card.q-form { height: auto; display: block; }
+  .lp-hero:has(.q-form) .ph-copy { top: calc(100vw * 828 / 1672 * .21); }
+  .lp-photo .q-form .lp-btn { margin-top: 1vw; }
+  /* the photo keeps its own size at the top; below it the hero is plain, so the card runs onto a calm background */
+  .lp-hero:has(.q-form) .ph-media { height: calc(100vw * 828 / 1672); bottom: auto; }
+  .lp-photo .lp-hero:has(.q-form) { background: linear-gradient(#e6f1fb, #f4f8fc); }
+}

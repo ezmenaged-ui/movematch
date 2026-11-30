@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { QaBanner } from '@/components/QaBanner';
 
 /**
- * /qa: the test area. Links to all 10 funnels; a lead made here is saved and marked as a test,
+ * /qa: the test area. Links to all 11 funnels; a lead made here is saved and marked as a test,
  * the owner gets the lead email, and nothing goes to movers or to the phone entered (lib/qa.ts, migration 023).
  */
 export const metadata = { title: 'MoveMatch · סביבת בדיקות', robots: { index: false, follow: false } };
@@ -13,6 +13,7 @@ const FUNNELS = [
   ['c', 'C', 'טופס בעמוד אחד עם סרטון'],
   ['d', 'D', 'אשף עם סרטון חובה ורשימת פריטים (כמו דף הבית)'],
   ['e', 'E', 'אשף עם בחירה: סרטון או רשימת פריטים'],
+  ['g', 'G', 'מהיר: כתובות בעמוד הראשון, מתי, סרטון, ושם וטלפון בסוף (עיצוב צילום בלבד)'],
 ] as const;
 
 export default function Page() {
@@ -31,7 +32,7 @@ export default function Page() {
               <div style={{ margin: '4px 0 12px', color: '#5b5670' }}>{desc}</div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <Link href={`/qa/${f}/photo`} style={btn}>עיצוב צילום</Link>
-                <Link href={`/qa/${f}/art`} style={btn}>עיצוב איור</Link>
+                {f !== 'g' && <Link href={`/qa/${f}/art`} style={btn}>עיצוב איור</Link>}
               </div>
             </li>
           ))}
