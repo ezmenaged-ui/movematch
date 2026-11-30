@@ -52,5 +52,6 @@ export function validateQuick(a: Address, locale: Locale = 'he', cityWarned = fa
  */
 export const quickAddr = (a: Address) => {
   const text = (a.address || '').trim();
-  return { ...a, city: cityInText(text), street: '', number: '', address: text, elevator: a.elevator ?? false, elevator_type: '' as const };
+  // street = the whole text: the server (lib/sanitize.ts) rebuilds `address` from street + number, so an empty street would blank it.
+  return { ...a, city: cityInText(text), street: text, number: '', address: text, elevator: a.elevator ?? false, elevator_type: '' as const };
 };
