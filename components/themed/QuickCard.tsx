@@ -7,7 +7,6 @@ import type { Address } from '@/lib/validate';
 import { DEFAULT_LOCALE, lp, t, type Locale } from '@/lib/i18n';
 import { emptyQuickAddress, loadQuick, saveQuick, validateQuick } from '@/lib/quick';
 import { QuickAddress } from '../QuickAddress';
-import { HlTitle } from './HlTitle';
 
 /**
  * Funnel G, step 1, inside the landing card: where they move from (one address box, floor, elevator yes / no).
@@ -46,8 +45,8 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
 
   return (
     <form className="lp-card lp-form q-form" onSubmit={submit} noValidate>
-      <h2 className="lp-card-title"><HlTitle parts={d.quick.title} /></h2>
-      <h3 className="q-h">{d.quick.fromH}</h3>
+      {/* No card title: it repeated the page headline, and the button must stay above the fold on phones. */}
+      <h2 className="q-h">{d.quick.fromH}</h2>
       <QuickAddress value={from} onChange={(a) => { if (a.address !== from.address) setWarned(false); setFrom(a); setErr({}); }} errors={err} origin />
       <button type="submit" className="lp-btn" aria-busy={busy} disabled={busy}>
         <span>{d.quick.next}</span> <ArrowLeft size={24} strokeWidth={2.25} aria-hidden />
