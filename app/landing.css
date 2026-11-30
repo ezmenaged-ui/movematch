@@ -488,6 +488,7 @@
   .ph-card .lp-card.q-form { padding: 16px 16px 12px; }
   .q-form .q-h { margin-bottom: 8px; }
   .q-form .stack { gap: 8px; }
-  .q-form .q-yn-wrap { margin: 2px 0 8px; }
+  .q-form .q-yn-wrap { margin: 12px 0 18px; } /* room above and below the elevator row */
+  .lp-hero:has(.q-form) .ph-mobile-points { margin-top: 26px; } /* the two icons sit further below the card */
   .q-form .lp-secure { margin-top: 8px; }
 }
