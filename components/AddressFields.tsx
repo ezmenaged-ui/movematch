@@ -1,27 +1,28 @@
 'use client';
-import { type Address, addrParts, joinAddr } from '@/lib/validate';
-import { CityField, ElevatorChoice, ElevatorTypePicker, Field, ParkingPicker, RoomsPicker } from './fields';
+import type { Address } from '@/lib/validate';
+import { ElevatorChoice, ElevatorTypePicker, Field, ParkingPicker, RoomsPicker } from './fields';
+import { AddressBox } from './AddressBox';
 import { useT } from './Locale';
 
-/** `origin`: the address they're moving from, which starts with the home size. */
-export function AddressFields({ value, onChange, errors = {}, origin = false }: {
-  value: Address; onChange: (a: Address) => void; errors?: Partial<Record<keyof Address, string>>; origin?: boolean;
+/**
+ * Funnels B–E. `origin`: the address they're moving from, which starts with the home size.
+ * `fallbackCity`: the city from the landing page, used when none is found in the "from" address text.
+ */
+export function AddressFields({ value, onChange, errors = {}, origin = false, fallbackCity = '' }: {
+  value: Address; onChange: (a: Address) => void; errors?: Partial<Record<keyof Address, string>>; origin?: boolean; fallbackCity?: string;
 }) {
-  const f = useT().fields;
-  const { street, number } = addrParts(value);
+  const f = useT().fields, q = useT().quick;
   const set = <K extends keyof Address>(k: K, v: Address[K]) => onChange({ ...value, [k]: v });
   return (
     <div className="stack">
       {origin && <RoomsPicker value={value.rooms} onChange={(v) => set('rooms', v)} error={errors.rooms} />}
-      {/* Two rows of two: city + street, then house number + floor. `address` keeps "street number" for movers, emails and the crew sheet. */}
-      <div className="row-2">
-        <CityField value={value.city} onChange={(v) => set('city', v)} error={errors.city} />
-        <Field label={f.street} value={street} onChange={(v) => onChange({ ...value, street: v, number, address: joinAddr(v, number) })} error={errors.street} autoComplete="address-line1" placeholder={f.streetPh} />
-      </div>
-      <div className="row-2">
-        <Field label={f.number} value={number} onChange={(v) => onChange({ ...value, street, number: v, address: joinAddr(street, v) })} error={errors.number} inputMode="numeric" placeholder={f.numberPh} />
+      {/* One address box (street, number and city, with Google's suggestions) and the floor beside it, as in funnel G
+          (since 30 Nov 2026; before: separate city, street and house-number boxes). */}
+      <div className="q-addr-row">
+        <AddressBox label={origin ? q.addrFrom : q.addrTo} value={value} onChange={onChange} error={errors.address || errors.city}
+          placeholder={q.addrPh} autoComplete={origin ? 'street-address' : 'off'} fallbackCity={origin ? fallbackCity : ''} />
         {/* Floor always (before the elevator), then elevator: with one we also ask its size. No apartment number. */}
-        <Field label={f.floor} value={value.floor} onChange={(v) => set('floor', v)} error={errors.floor} inputMode="numeric" placeholder={f.floorPh} />
+        <Field label={f.floor} value={value.floor} onChange={(v) => set('floor', v)} error={errors.floor} inputMode="numeric" placeholder={q.floorPh} />
       </div>
       <ElevatorChoice value={value.elevator} onChange={(v) => onChange({ ...value, elevator: v, elevator_type: v ? value.elevator_type || '' : '' })} error={errors.elevator} />
       {value.elevator === true && <ElevatorTypePicker value={value.elevator_type} onChange={(t) => set('elevator_type', t)} error={errors.elevator_type} />}

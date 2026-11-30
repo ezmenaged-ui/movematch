@@ -2,7 +2,7 @@
 import { t, type Locale } from './i18n';
 import { type Address, emptyAddress } from './validate';
 import type { FlowTheme } from './handoff';
-import { cityInText } from './areas';
+import { detectCity } from './addrCity';
 
 /**
  * Funnel G ("quick", variant 'quick'): four short steps, name + phone last.
@@ -40,18 +40,18 @@ export function validateQuick(a: Address, locale: Locale = 'he', cityWarned = fa
   const e: Partial<Record<keyof Address, string>> = {};
   const text = (a.address || '').trim();
   if (!text) e.address = q.addressErr;
-  else if (!cityInText(text) && !cityWarned) e.city = q.cityErr;
+  else if (!(a.city || detectCity(text)) && !cityWarned) e.city = q.cityErr;
   if (!a.floor.trim()) e.floor = m.floor;
   if (a.elevator == null) e.elevator = q.elevatorErr;
   return e;
 }
 
 /**
- * What is saved on the lead: `address` = the full text the client typed; `city` = the city found in it (lib/areas.ts →
- * cityInText), which routes the lead to the movers of that area. No city found → '' and the operator routes it by hand.
+ * What is saved on the lead: `address` = the full text the client typed; `city` = Google's city of a picked suggestion, or
+ * the city found in the text (components/AddressBox.tsx, lib/addrCity.ts), which routes the lead to the movers of that area. No city found → '' and the operator routes it by hand.
  */
 export const quickAddr = (a: Address) => {
   const text = (a.address || '').trim();
   // street = the whole text: the server (lib/sanitize.ts) rebuilds `address` from street + number, so an empty street would blank it.
-  return { ...a, city: cityInText(text), street: text, number: '', address: text, elevator: a.elevator ?? false, elevator_type: '' as const };
+  return { ...a, city: a.city || detectCity(text), street: text, number: '', address: text, elevator: a.elevator ?? false, elevator_type: '' as const };
 };

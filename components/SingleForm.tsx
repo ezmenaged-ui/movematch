@@ -30,6 +30,9 @@ export function SingleForm() {
   const [skipped, setSkipped] = useState(false);
   const [errs, setErrs] = useState<{ from?: Partial<Record<keyof Address, string>>; to?: Partial<Record<keyof Address, string>>; when?: string; video?: string }>({});
   const [busy, setBusy] = useState(false);
+  // Landing-page city (when the "from" text names none) and the address texts already reminded about a missing city.
+  const [landingCity, setLandingCity] = useState('');
+  const [warned, setWarned] = useState<{ from?: string; to?: string }>({});
   const [done, setDone] = useState(false);
   const [fail, setFail] = useState('');
   const up = useUploads();
@@ -41,7 +44,7 @@ export function SingleForm() {
       if (!h) { router.replace('/c/photo' + window.location.search); return; }
       setRef(h.ref); setName(h.name); up.attach(h.ref); setTheme(h.theme || 'photo');
       trackStep('c', h.theme, 2, 'details');
-      setFrom({ ...emptyAddress(), city: h.city || '' });
+      setFrom({ ...emptyAddress(), city: h.city || '' }); setLandingCity(h.city || '');
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -59,7 +62,8 @@ export function SingleForm() {
     e.preventDefault();
     setFail('');
     const er: typeof errs = {};
-    const f = validateAddress(from, true), t = validateAddress(to);
+    const f = validateAddress(from, true, 'he', warned.from === (from.address || '')), t = validateAddress(to, false, 'he', warned.to === (to.address || ''));
+    if (f.city || t.city) setWarned({ from: f.city ? from.address || '' : warned.from, to: t.city ? to.address || '' : warned.to });
     if (Object.keys(f).length) er.from = f;
     if (Object.keys(t).length) er.to = t;
     const w = validateWhen(when);
@@ -122,7 +126,7 @@ export function SingleForm() {
           <div className="f-grid">
             <Blueprint as="section" className="f-sec">
               <h2><span className="f-num">1</span> מאיפה עוברים</h2>
-              <AddressFields value={from} onChange={setFrom} errors={errs.from} origin />
+              <AddressFields value={from} onChange={setFrom} errors={errs.from} origin fallbackCity={landingCity} />
             </Blueprint>
             <Blueprint as="section" className="f-sec">
               <h2><span className="f-num">2</span> לאן עוברים</h2>

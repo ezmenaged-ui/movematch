@@ -120,15 +120,17 @@ export function phoneRecentMsg(until?: string, locale: Locale = 'he') {
   return t(locale).msg.phoneRecent(d);
 }
 
-/** `origin`: the address they're moving from, which also needs the home size. */
-export function validateAddress(a: Address, origin = false, locale: Locale = 'he'): Partial<Record<keyof Address, string>> {
-  const MSG = t(locale).msg;
+/**
+ * `origin`: the address they're moving from, which also needs the home size.
+ * The address is one text box (street, number and city; components/AddressBox.tsx fills `city`). No city found: a reminder
+ * once (`cityWarned` = it was shown for this text), then they may continue and the operator routes the lead by hand.
+ */
+export function validateAddress(a: Address, origin = false, locale: Locale = 'he', cityWarned = false): Partial<Record<keyof Address, string>> {
+  const L = t(locale), MSG = L.msg;
   const e: Partial<Record<keyof Address, string>> = {};
   if (origin && !a.rooms) e.rooms = MSG.rooms;
-  if (!a.city.trim()) e.city = MSG.city;
-  const { street, number } = addrParts(a);
-  if (!street.trim()) e.street = MSG.street;
-  if (!number.trim()) e.number = MSG.number;
+  if (!(a.address || '').trim()) e.address = L.quick.addressErr;
+  else if (!a.city.trim() && !cityWarned) e.city = L.quick.cityErr;
   if (!a.floor.trim()) e.floor = MSG.floor;
   if (a.elevator == null) e.elevator = MSG.elevator;
   if (a.elevator === true && !a.elevator_type) e.elevator_type = MSG.elevatorType;

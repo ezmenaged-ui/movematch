@@ -77,6 +77,16 @@ Safe to send to anyone: the lead is saved as a test lead (`entry = 'qa'`), the o
 or SMS goes to anyone** (not the phone entered, not movers, not the operator). It skips the 30-day phone rule, sends no
 GA4 / Google Ads events, and every page shows a purple "סביבת בדיקות" strip. Not indexed by Google.
 
+**Address boxes (B, C, D, E, /f and G; Hebrew and English)** (`components/AddressBox.tsx`, since 30 Nov 2026): each address is one
+free-text box "כתובת נוכחית" / "כתובת חדשה" (street, number and city) with the floor beside it, as in G (before: separate city, street
+and house-number boxes in B–E). The rest of the step is unchanged (home size, elevator + size, parking). **Google address suggestions**
+(Places API (New), `lib/googlePlaces.ts`) show under the box once `NEXT_PUBLIC_GOOGLE_MAPS_KEY` is set in Vercel (a browser key restricted
+to the site's domains, with Places API (New) + Maps JavaScript API); without it the box is plain text. Google's script loads only when the box
+is tapped; a request goes out after 3 letters and a short pause; the list carries Google's "Google Maps" attribution (required).
+The city saved for routing: Google's city of a picked suggestion (always read in Hebrew), else the city in the text (Hebrew or English names,
+`lib/addrCity.ts`), else, for "from", the city asked on the landing page. No city at all: a reminder once, then they may continue and the
+operator routes by hand. Saved as `address` = `street` = the text, `number` = ''.
+
 Every date box opens its calendar on a click anywhere on the box, not only on the calendar icon (`components/DatePickerOnClick.tsx`, site-wide).
 
 Each uploaded video may be up to 4 minutes long (C, D, E and the phone upload page `/u`). Every video step shows the same filming guide (`VideoGuide` in `components/VideoUploader.tsx`).

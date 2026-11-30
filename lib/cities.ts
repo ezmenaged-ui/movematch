@@ -104,3 +104,11 @@ export function toHeCity(s: string | null | undefined): string {
 
 /** A saved (Hebrew) city name → English, for the English pages. Unknown names are returned as saved. */
 export const cityEn = (he: string | null | undefined) => (he ? EN[he]?.en || he : '');
+
+/** An English city name inside a free-text English address ("12 Herzl St, Haifa") → the Hebrew name; '' if none. */
+export function cityInTextEn(text: string | null | undefined): string {
+  const t = ' ' + key(text || '').replace(/[,;()/]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  let best = '', bestLen = 0;
+  for (const [k, he] of TO_HE) if (k.length > bestLen && t.includes(' ' + k + ' ')) { best = he; bestLen = k.length; }
+  return best;
+}

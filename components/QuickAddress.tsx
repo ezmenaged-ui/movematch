@@ -1,6 +1,7 @@
 'use client';
 import { useId } from 'react';
 import type { Address } from '@/lib/validate';
+import { AddressBox } from './AddressBox';
 import { Field } from './fields';
 import { useT } from './Locale';
 
@@ -34,7 +35,7 @@ export function QuickAddress({ value, onChange, errors, origin = false }: {
   return (
     <div className="stack">
       <div className="q-addr-row">
-        <Field label={origin ? q.addrFrom : q.addrTo} value={value.address || ''} onChange={(v) => onChange({ ...value, address: v, street: v })}
+        <AddressBox label={origin ? q.addrFrom : q.addrTo} value={value} onChange={onChange}
           error={errors.address || errors.city} autoComplete={origin ? 'street-address' : 'off'} placeholder={q.addrPh} />
         <Field label={f.floor} value={value.floor} onChange={(v) => onChange({ ...value, floor: v })} error={errors.floor} inputMode="numeric" placeholder={q.floorPh} />
       </div>

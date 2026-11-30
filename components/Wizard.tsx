@@ -67,6 +67,10 @@ export function Wizard({ funnel = 'b' }: { funnel?: 'b' | 'd' | 'e' }) {
   const onRemote = useCallback((n: number) => setRemote(n), []);
   const [err, setErr] = useState<Record<string, string>>({});
   const [addrErr, setAddrErr] = useState<Partial<Record<keyof Address, string>>>({});
+  // The city asked on the landing page (used when the "from" address text names none), and the address text for which the
+  // "no city found" reminder was already shown (pressing Continue again then goes on; the operator routes by hand).
+  const [landingCity, setLandingCity] = useState('');
+  const [cityWarnedFor, setCityWarnedFor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fail, setFail] = useState('');
   const [flagsMissing, setFlagsMissing] = useState(false);
@@ -89,6 +93,7 @@ export function Wizard({ funnel = 'b' }: { funnel?: 'b' | 'd' | 'e' }) {
     if (!h) { router.replace(lp(locale, `/${funnel}/photo`) + window.location.search); return; }
     // The English site shows English city names (a lead resumed from the tender page has the saved Hebrew name).
     const startCity = locale === 'en' ? cityEn(h.city) : h.city || '';
+    setLandingCity(startCity);
     try {
       const s: Saved = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (s && (s.ref?.id === h.ref.id || s.ref?.id === h0.ref.id) && s.step < S_DONE) {
@@ -142,7 +147,7 @@ export function Wizard({ funnel = 'b' }: { funnel?: 'b' | 'd' | 'e' }) {
     if (n === step || busy) return;
     if (ref) {
       if (step === 1 && isValidName(name) && isValidPhone(phone)) updateLead(ref, { name: name.trim(), phone: normalizePhone(phone) }).catch(() => {});
-      if ((step === 2 || step === 3) && !Object.keys(validateAddress(step === 2 ? from : to, step === 2, locale)).length) {
+      if ((step === 2 || step === 3) && !Object.keys(validateAddress(step === 2 ? from : to, step === 2, locale, true)).length) {
         const a = step === 2 ? from : to, norm = { ...a, elevator: a.elevator ?? false };
         updateLead(ref, step === 2 ? { move_from: norm } : { move_to: norm }).catch(() => {});
       }
@@ -177,8 +182,9 @@ export function Wizard({ funnel = 'b' }: { funnel?: 'b' | 'd' | 'e' }) {
     }
     if (step === 2 || step === 3) {
       const a = step === 2 ? from : to;
-      const er = validateAddress(a, step === 2, locale);
+      const er = validateAddress(a, step === 2, locale, cityWarnedFor === (a.address || ''));
       setAddrErr(er);
+      if (er.city) setCityWarnedFor(a.address || '');
       if (Object.keys(er).length) return;
       const norm = { ...a, elevator: a.elevator ?? false };
       if (ref) updateLead(ref, step === 2 ? { move_from: norm, furthest_step: 2 } : { move_to: norm, furthest_step: 3 }).catch(() => {});
@@ -241,7 +247,7 @@ export function Wizard({ funnel = 'b' }: { funnel?: 'b' | 'd' | 'e' }) {
     }
     if (step === S_LAST) {
       // Steps can be reached without passing their checks (progress bar, browser Forward): check everything once more.
-      const fromErr = validateAddress(from, true, locale), toErr = validateAddress(to, false, locale);
+      const fromErr = validateAddress(from, true, locale, true), toErr = validateAddress(to, false, locale, true);
       if (Object.keys(fromErr).length) { go(2); setAddrErr(fromErr); return; }
       if (Object.keys(toErr).length) { go(3); setAddrErr(toErr); return; }
       if (validateWhen(when, locale).date) { go(S_WHEN); setWhenErr(validateWhen(when, locale).date || ''); return; }
@@ -329,7 +335,7 @@ export function Wizard({ funnel = 'b' }: { funnel?: 'b' | 'd' | 'e' }) {
                 <>
                   <div className="saved-line"><Check size={15} strokeWidth={2} /> {w.saved}</div>
                   <h2>{w.fromQ}</h2>
-                  <AddressFields value={from} onChange={setFrom} errors={addrErr} origin />
+                  <AddressFields value={from} onChange={setFrom} errors={addrErr} origin fallbackCity={landingCity} />
                 </>
               )}
 
