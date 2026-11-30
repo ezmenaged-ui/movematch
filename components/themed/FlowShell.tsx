@@ -17,7 +17,7 @@ export function FlowShell({ theme, progress, children, strip = false }: { theme:
       <div className="fl-bg" aria-hidden>
         {theme === 'photo' ? (
           <picture>
-            <source media="(min-width: 900px)" srcSet="/hero-real-800.webp 836w, /hero-real-1600.webp 1672w" sizes="100vw" />
+            <source media="(min-width: 900px)" srcSet={strip ? '/hero-g-desktop.webp 1782w' : '/hero-real-800.webp 836w, /hero-real-1600.webp 1672w'} sizes="100vw" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hero-real-mobile.webp" alt="" width={392} height={628} />
           </picture>

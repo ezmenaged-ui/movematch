@@ -453,7 +453,7 @@
 @media (min-width: 1180px) {
   /* G's card holds two addresses, taller than the photo: the hero grows with the card instead of a fixed photo ratio. */
   .lp-photo .lp-hero:has(.q-form) { aspect-ratio: auto; min-height: calc(100vw * 828 / 1672); }
-  .lp-hero:has(.q-form) .ph-grid { position: relative; inset: auto; padding: calc(100vw * 828 / 1672 * .155) 0 3vw; }
+  .lp-hero:has(.q-form) .ph-grid { position: relative; inset: auto; padding: calc(100vw * 828 / 1672 * .23) 0 3vw; } /* card a little lower */
   .ph-card:has(.q-form) { position: relative; top: auto; right: auto; height: auto; margin-right: 17.8%; }
   .ph-card .lp-card.q-form { height: auto; display: block; }
   .lp-hero:has(.q-form) .ph-copy { top: calc(100vw * 828 / 1672 * .21); }
@@ -514,12 +514,12 @@
   .fl-quick .fl-strip::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40px; background: linear-gradient(to bottom, transparent, #eaf2fa); }
   .lp-photo.fl-quick .fl-main { padding-top: 0; margin-top: -24px; }
   .fl-quick .wiz-card, .fl-quick .wiz-card.blueprint { padding-top: 18px; }
-  .fl-quick .q-addr-row { grid-template-columns: minmax(0, 1fr) 108px; } /* steps fields have more padding: room for "קרקע = 0" */
   /* the next button must be above the fold on every G step: smaller headings, a shorter subtitle */
   .fl-quick .wiz-card h1, .fl-quick .wiz-card h2 { font-size: 23px; margin-bottom: 12px; }
   .fl-quick .lead-sub { font-size: 15px; margin: -4px 0 12px; }
   .fl-quick .wiz-actions { margin-top: 18px; }
 }
 .q-contact { align-items: start; }
+.fl-quick .q-addr-row { grid-template-columns: minmax(0, 1fr) 108px; } /* steps fields have more padding: room for "קרקע = 0" */
 .q-legal { margin-top: 12px; font-size: 12.5px; }
 
