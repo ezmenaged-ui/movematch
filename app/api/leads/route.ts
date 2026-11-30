@@ -58,11 +58,13 @@ export async function POST(req: NextRequest) {
     if (!row) return;
     const l = row as LeadRow;
     // Every new lead: SMS the client their tender link, email the operator.
-    // Funnel A is already complete here, so also WhatsApp the operator.
+    // Funnel A is already complete here, so also WhatsApp the operator. Only A: funnel G creates the lead and completes it
+    // a moment later, and that completion (PATCH → onLeadComplete) already alerts the operator; checking the status here
+    // could catch G's completion first and send a second, wrongly worded alert.
     await Promise.all([
       l.client_code && sendTenderOpened(l),
       notifyLead('new', l),
-      l.status === 'complete' && alertWithSmsBackup('op-lead', process.env.OPERATOR_WHATSAPP || '', 'op_lead', [
+      l.variant === 'a' && l.status === 'complete' && alertWithSmsBackup('op-lead', process.env.OPERATOR_WHATSAPP || '', 'op_lead', [
         l.name, l.phone, l.city || '?', 'לא צוין', '0', '0 (משפך A, להתקשר ללקוח)', `${siteUrl()}/admin`,
       ], { kind: 'op_lead', lead: l.id }, operatorAlertSms(l, siteUrl()), { test: isTestLead(l), silent: isQaEntry(l) }),
     ]);

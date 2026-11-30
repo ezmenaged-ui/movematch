@@ -60,7 +60,7 @@ export function QuickSteps() {
   stepRef.current = step;
 
   async function complete(r: LeadRef, details: Record<string, unknown>) {
-    const res = await updateLead(r, { ...details, status: 'complete', furthest_step: S_DONE, video_skipped: true });
+    const res = await updateLead(r, { ...details, status: 'complete', furthest_step: S_DONE, video_skipped: false }); // G never asks for a video: not "skipped"
     const ev = { ...funnelParams(FUNNEL, THEME), has_video: false, has_items: false };
     trackOnce('lead_complete', r.id, ev);
     if (res?.new_qualified) trackOnce('qualify_lead', r.id, { ...ev, has_inventory: !!res.has_inventory });
