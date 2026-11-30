@@ -7,6 +7,8 @@ import type { Address } from '@/lib/validate';
 import { DEFAULT_LOCALE, lp, t, type Locale } from '@/lib/i18n';
 import { emptyQuickAddress, loadQuick, saveQuick, validateQuick } from '@/lib/quick';
 import { QuickAddress } from '../QuickAddress';
+import { floatWaUrl } from './WhatsAppFloat';
+import { WhatsAppIcon } from './WhatsAppCta';
 
 /**
  * Funnel G, step 1, inside the landing card: where they move from (one address box, floor, elevator yes / no).
@@ -51,7 +53,15 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
       <button type="submit" className="lp-btn" aria-busy={busy} disabled={busy}>
         <span>{d.quick.next}</span> <ArrowLeft size={24} strokeWidth={2.25} aria-hidden />
       </button>
-      <p className="lp-secure"><span>{d.card.secure}</span></p>
+      {/* Phones: WhatsApp right under "המשך" (the floating button is hidden on G phones, see landing.css). Same starter as the
+          floating button, so the bot labels these chats FW. */}
+      <div className="q-after">
+        <p className="lp-secure"><span>{d.card.secure}</span></p>
+        <a className="q-wa" href={floatWaUrl(locale)} target="_blank" rel="noopener noreferrer" aria-label={d.waFloat.aria}
+          onClick={() => track('wa_cta_click', { ...funnelParams('g', 'photo'), landing_page: 'g', placement: 'g_card' })}>
+          <WhatsAppIcon size={26} />
+        </a>
+      </div>
     </form>
   );
 }
