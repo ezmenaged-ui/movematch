@@ -523,3 +523,15 @@
 .fl-quick .q-addr-row { grid-template-columns: minmax(0, 1fr) 108px; } /* steps fields have more padding: room for "קרקע = 0" */
 .q-legal { margin-top: 12px; font-size: 12.5px; }
 
+/* Funnel G desktop (owner, 30 Nov 2026): card 75px lower and 25px further left; the headline block starts level with the
+   card, a little smaller and narrower so it stays off the greenery; the two icons smaller, right under the text, on the sky. */
+@media (min-width: 1180px) {
+  .lp-hero:has(.q-form) .ph-grid { padding-top: calc(100vw * 828 / 1672 * .23 + 75px); }
+  .ph-card:has(.q-form) { margin-right: calc(17.8% + 25px); }
+  .lp-hero:has(.q-form) .ph-copy { top: calc(100vw * 828 / 1672 * .23 + 75px + .6vw); right: calc(55% + 48px); width: 31%; }
+  .lp-photo .lp-hero:has(.q-form) h1 { font-size: 3.3vw; }
+  .lp-photo .lp-hero:has(.q-form) .lp-sub { font-size: 1.3vw; max-width: 23vw; margin-inline-end: auto; margin-inline-start: 0; } /* wraps before the plant */
+  .lp-hero:has(.q-form) .ph-copy .ph-points { margin-top: 1.6vw; margin-inline-start: 0; max-width: 15vw; }
+  .lp-hero:has(.q-form) .ph-copy .ph-points li { font-size: .95vw; }
+  .lp-hero:has(.q-form) .ph-copy .ph-points svg { width: 2vw; height: 2vw; }
+}
