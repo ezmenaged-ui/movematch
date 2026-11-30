@@ -34,6 +34,23 @@ export function WhatsAppFloat({ funnel, theme, landing, locale = DEFAULT_LOCALE 
   const d = t(locale).waFloat;
   const FLOAT_WA_URL = floatWaUrl(locale);
   const [open, setOpen] = useState(false);
+  // Funnel G (phones): the card's "המשך" button sits low on the first screen. While the floating button would cover it, it steps
+  // aside; once the client scrolls a little it comes back, below "המשך". Other landing pages have no .q-form and are unchanged.
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const btn = document.querySelector('.q-form .lp-btn');
+    if (!btn) return;
+    const check = () => {
+      if (window.innerWidth >= 900) { setHidden(false); return; } // desktop: the pill sits far from the card
+      const r = btn.getBoundingClientRect(), vh = window.innerHeight;
+      const floatTop = vh - 16 - 60 - 12; // the round button's top edge, plus a small gap
+      setHidden(r.bottom > floatTop && r.top < vh);
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => { window.removeEventListener('scroll', check); window.removeEventListener('resize', check); };
+  }, []);
   const [qr, setQr] = useState('');
   const fab = useRef<HTMLAnchorElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -68,7 +85,7 @@ export function WhatsAppFloat({ funnel, theme, landing, locale = DEFAULT_LOCALE 
   }
 
   return (
-    <div className="wa-float" data-open={open ? 'true' : undefined}>
+    <div className="wa-float" data-open={open ? 'true' : undefined} data-aside={hidden && !open ? 'true' : undefined}>
       {open && (
         <div className="wa-panel" ref={panel} role="dialog" aria-labelledby={titleId}>
           <div className="wa-panel-head">
