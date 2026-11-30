@@ -2,7 +2,10 @@
 export default {
   poweredByHeader: false,
   // Logos are resized in the browser; this is headroom so an unresized upload still reaches the friendly size check.
-  experimental: { serverActions: { bodySizeLimit: '6mb' } },
+  // inlineCss: the styles are written into each page instead of separate /_next/static/css files. Session recordings
+  // (Microsoft Clarity) replay the page later and fetch its stylesheet at replay time; after a deploy the old file is gone,
+  // so recordings made before it showed an unstyled page. Inlined styles are captured with the recording.
+  experimental: { serverActions: { bodySizeLimit: '6mb' }, inlineCss: true },
   async redirects() {
     // Old test URLs → the new funnels (query strings / UTMs are kept).
     return [
