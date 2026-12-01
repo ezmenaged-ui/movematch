@@ -80,7 +80,8 @@ GA4 / Google Ads events, and every page shows a purple "סביבת בדיקות"
 **G's header photo on D, E and /f** (owner, 1 Dec 2026; Hebrew photo pages, not the homepage or /en): the landing page uses G's
 photo (phones: the 180px strip `hero-g-mobile.webp` and a tighter card, so "המשך" is above the fold on regular phones; desktop:
 `hero-g-desktop.webp`), and /d/steps and /e/steps use G's photo strip (`FlowShell strip`). The landing button reads **"המשך"**
-(was "קבלו 5 הצעות בחינם"). CSS: `.g-look` / `.fl-stripped` in `app/landing.css`; rule in `ThemedLanding.tsx → gLook`.
+(was "קבלו 5 הצעות בחינם"). On phones the floating WhatsApp button is hidden there and D / E show a round WhatsApp icon under the
+button, as on G (`wa_cta_click`, placement `card`; /f keeps its WhatsApp block at the top of the card). CSS: `.g-look` / `.fl-stripped` in `app/landing.css`; rule in `ThemedLanding.tsx → gLook`.
 
 **Address boxes (B, C, D, E, /f and G; Hebrew and English)** (`components/AddressBox.tsx`, since 30 Nov 2026): each address is one
 free-text box "כתובת נוכחית" / "כתובת חדשה" (street, number and city) with the floor beside it, as in G (before: separate city, street

@@ -10,7 +10,8 @@ import { Spinner } from '../ui';
 import { ROOMS_OPTIONS } from '@/lib/validate';
 import { DEFAULT_LOCALE, t, type Locale } from '@/lib/i18n';
 import { HlTitle } from './HlTitle';
-import { WhatsAppCta } from './WhatsAppCta';
+import { WhatsAppCta, WhatsAppIcon } from './WhatsAppCta';
+import { floatWaUrl } from './WhatsAppFloat';
 
 type FP = {
   icon: React.ReactNode; label: string; value: string; onChange: (v: string) => void; error?: string;
@@ -41,6 +42,8 @@ function IconField({ icon, label, value, onChange, error, type = 'text', inputMo
  */
 export function LeadCard({ funnel, theme, entry = null, whatsapp = false, locale = DEFAULT_LOCALE }: { funnel: Funnel; theme: Theme; entry?: Entry; whatsapp?: boolean; locale?: Locale }) {
   const d = t(locale).card;
+  // D, E and /f with G's header photo (ThemedLanding → gLook): "המשך", and on phones WhatsApp sits in the card like G.
+  const gLook = (funnel === 'd' || funnel === 'e') && locale === 'he' && entry !== 'home';
   const { v, set, rooms, setRooms, err, busy, done, fail, hp, setHp, submit } = useCallbackLead(funnel, theme, '.lp-form');
 
   useEffect(() => { setEntry(entry); getAttribution(); /* keep the ad click (gclid, UTMs) for this visitor */ track('landing_view', funnelParams(funnel, theme)); trackStep(funnel, theme, 0, 'landing'); }, [funnel, theme, entry]);
@@ -83,7 +86,7 @@ export function LeadCard({ funnel, theme, entry = null, whatsapp = false, locale
       <button type="submit" className="lp-btn" aria-busy={busy} disabled={busy}>
         {busy && <Spinner />}
         {/* D, E and /f (Hebrew photo pages, not the homepage): "המשך" since 1 Dec 2026, like G. */}
-        {art ? <><span>{d.submitArt}</span> <ChevronLeft size={24} strokeWidth={2.5} aria-hidden /></> : <><span>{(funnel === 'd' || funnel === 'e') && locale === 'he' && entry !== 'home' ? d.next : d.submitPhoto}</span> <ArrowLeft size={24} strokeWidth={2.25} aria-hidden /></>}
+        {art ? <><span>{d.submitArt}</span> <ChevronLeft size={24} strokeWidth={2.5} aria-hidden /></> : <><span>{gLook ? d.next : d.submitPhoto}</span> <ArrowLeft size={24} strokeWidth={2.25} aria-hidden /></>}
       </button>
       <LegalNote className="lp-legal" locale={locale} />
       {fail && <div className="lp-err" role="alert" style={{ textAlign: 'center' }}>{fail}</div>}
@@ -94,7 +97,17 @@ export function LeadCard({ funnel, theme, entry = null, whatsapp = false, locale
           <li><Coins size={30} strokeWidth={1.4} aria-hidden /><span>{d.perks[2]}</span></li>
         </ul>
       ) : (
-        <p className="lp-secure"><Lock size={16} strokeWidth={1.75} aria-hidden /> <span>{d.secure}</span></p>
+        gLook && !whatsapp ? (
+          /* Phones: WhatsApp right under the button, as on G (the floating button is hidden there, see landing.css → .g-look).
+             /f already has its WhatsApp block at the top of the card. Same starter as the floating button (chats labelled FW). */
+          <div className="q-after">
+            <p className="lp-secure"><Lock size={16} strokeWidth={1.75} aria-hidden /> <span>{d.secure}</span></p>
+            <a className="q-wa" href={floatWaUrl(locale)} target="_blank" rel="noopener noreferrer" aria-label={t(locale).waFloat.aria}
+              onClick={() => track('wa_cta_click', { ...funnelParams(funnel, theme), landing_page: funnel, placement: 'card' })}>
+              <WhatsAppIcon size={32} />
+            </a>
+          </div>
+        ) : <p className="lp-secure"><Lock size={16} strokeWidth={1.75} aria-hidden /> <span>{d.secure}</span></p>
       )}
     </form>
   );

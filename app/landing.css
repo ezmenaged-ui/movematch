@@ -498,7 +498,7 @@
   .g-look .lp-form:not(.q-form) .lp-card-title { font-size: 22px; margin-bottom: 10px; }
   .g-look .lp-form:not(.q-form) .lp-fields { gap: 8px; }
   /* WhatsApp sits in the card, right under "המשך", instead of floating (so it is always on the page and never covers the button) */
-  main:has(.q-form) .wa-float { display: none; }
+  main:has(.q-form) .wa-float, main:has(.g-look) .wa-float { display: none; } /* G, and D / E / f with G's photo */
   .q-after { display: flex; align-items: center; gap: 12px; margin-top: 14px; } /* WhatsApp a little further below "המשך" */
   .q-after .lp-secure { flex: 1; margin: 0; }
   .q-wa { display: grid; place-items: center; width: 58px; height: 58px; flex: none; border-radius: 999px; background: #1f9e4f; color: #fff;
