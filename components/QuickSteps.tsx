@@ -147,7 +147,8 @@ export function QuickSteps() {
         let r = ref;
         if (r) { try { await updateLead(r, fields); } catch (x) { if (!(x instanceof LeadGoneError)) throw x; r = null; } }
         if (!r) {
-          r = await createLead('quick', { ...fields, ...details, city: fromCity, theme: THEME, status: 'partial', furthest_step: S_CONTACT }, hp);
+          // landing_path: G saves the lead on /g/steps, so name the landing page the visitor actually came in on (/g/photo).
+          r = await createLead('quick', { ...fields, ...details, city: fromCity, theme: THEME, status: 'partial', furthest_step: S_CONTACT, landing_path: landing }, hp);
           setRef(r);
           const fp = funnelParams(FUNNEL, THEME);
           track('lead_created', fp);
