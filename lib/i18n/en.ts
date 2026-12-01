@@ -81,6 +81,7 @@ export const en: Dict = {
     roomsAria: 'How many rooms? (optional)',
     submitArt: 'Get quotes now',
     submitPhoto: 'Get 5 free quotes',
+    next: 'Continue',
     perks: ['Up to 5 quotes', 'Within minutes', 'Free'],
     secure: 'Free, with no obligation',
     doneTitle: 'Thank you! We will be back to you soon with 5 quotes.',

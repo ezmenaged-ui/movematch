@@ -7,12 +7,13 @@ import { lp, t } from '@/lib/i18n';
 import '../../app/landing.css';
 
 /** Page frame for the follow-up pages (/b/steps, /c/details) so they keep the landing page's theme. */
-/** `strip`: funnel G. On phones the steps keep the landing page's layout: the same photo strip under the logo, then the card. */
-export function FlowShell({ theme, progress, children, strip = false }: { theme: FlowTheme | null; progress?: string; children?: React.ReactNode; strip?: boolean }) {
+/** `strip`: G's header photo (funnels G, D, E): on phones the same photo strip under the logo, then the card; on desktop G's photo.
+ *  `quick`: funnel G's own tighter steps (smaller headings), so its next button stays above the fold. */
+export function FlowShell({ theme, progress, children, strip = false, quick = false }: { theme: FlowTheme | null; progress?: string; children?: React.ReactNode; strip?: boolean; quick?: boolean }) {
   const locale = useLocale();
   if (!theme) return <div className="fl-blank" />;
   return (
-    <div className={`lp lp-${theme} lp-flow${strip ? ' fl-quick' : ''}`}>
+    <div className={`lp lp-${theme} lp-flow${strip ? ' fl-stripped' : ''}${quick ? ' fl-quick' : ''}`}>
       <QaBanner />
       <div className="fl-bg" aria-hidden>
         {theme === 'photo' ? (

@@ -77,6 +77,11 @@ Safe to send to anyone: the lead is saved as a test lead (`entry = 'qa'`), the o
 or SMS goes to anyone** (not the phone entered, not movers, not the operator). It skips the 30-day phone rule, sends no
 GA4 / Google Ads events, and every page shows a purple "סביבת בדיקות" strip. Not indexed by Google.
 
+**G's header photo on D, E and /f** (owner, 1 Dec 2026; Hebrew photo pages, not the homepage or /en): the landing page uses G's
+photo (phones: the 180px strip `hero-g-mobile.webp` and a tighter card, so "המשך" is above the fold on regular phones; desktop:
+`hero-g-desktop.webp`), and /d/steps and /e/steps use G's photo strip (`FlowShell strip`). The landing button reads **"המשך"**
+(was "קבלו 5 הצעות בחינם"). CSS: `.g-look` / `.fl-stripped` in `app/landing.css`; rule in `ThemedLanding.tsx → gLook`.
+
 **Address boxes (B, C, D, E, /f and G; Hebrew and English)** (`components/AddressBox.tsx`, since 30 Nov 2026): each address is one
 free-text box "כתובת נוכחית" / "כתובת חדשה" (street, number and city) with the floor beside it, as in G (before: separate city, street
 and house-number boxes in B–E). The rest of the step is unchanged (home size, elevator + size, parking). **Google address suggestions**

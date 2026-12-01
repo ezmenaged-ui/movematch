@@ -168,7 +168,7 @@ export function QuickSteps() {
   const addrLine = (a: Address) => [a.address, a.floor && w.floorN(a.floor), a.elevator === true ? T.fields.hasElevator : a.elevator === false ? T.fields.stairsOnly : ''].filter(Boolean).join(' · ');
 
   return (
-    <FlowShell theme={THEME} progress={from ? `${step}/${TOTAL}` : undefined} strip>
+    <FlowShell theme={THEME} progress={from ? `${step}/${TOTAL}` : undefined} strip quick>
       <div className="wiz">
         {from && step < S_DONE && (
           <div className="progress progress-labeled" style={{ gridTemplateColumns: `repeat(${TOTAL}, 1fr)` }} aria-label={q.stepAria(step, TOTAL)}>

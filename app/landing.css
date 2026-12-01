@@ -452,15 +452,15 @@
 .q-form .lp-btn { margin-top: 4px; }
 @media (min-width: 1180px) {
   /* G's card holds two addresses, taller than the photo: the hero grows with the card instead of a fixed photo ratio. */
-  .lp-photo .lp-hero:has(.q-form) { aspect-ratio: auto; min-height: calc(100vw * 828 / 1672); }
-  .lp-hero:has(.q-form) .ph-grid { position: relative; inset: auto; padding: calc(100vw * 828 / 1672 * .23) 0 3vw; } /* card a little lower */
-  .ph-card:has(.q-form) { position: relative; top: auto; right: auto; height: auto; margin-right: 17.8%; }
-  .ph-card .lp-card.q-form { height: auto; display: block; }
-  .lp-hero:has(.q-form) .ph-copy { top: calc(100vw * 828 / 1672 * .21); }
+  .lp-photo .lp-hero.g-look { aspect-ratio: auto; min-height: calc(100vw * 828 / 1672); }
+  .lp-hero.g-look .ph-grid { position: relative; inset: auto; padding: calc(100vw * 828 / 1672 * .23) 0 3vw; } /* card a little lower */
+  .g-look .ph-card { position: relative; top: auto; right: auto; height: auto; margin-right: 17.8%; }
+  .ph-card .lp-card.q-form, .g-look .ph-card .lp-card { height: auto; display: block; }
+  .lp-hero.g-look .ph-copy { top: calc(100vw * 828 / 1672 * .21); }
   .lp-photo .q-form .lp-btn { margin-top: 1vw; }
   /* the photo keeps its own size at the top; below it the hero is plain, so the card runs onto a calm background */
-  .lp-hero:has(.q-form) .ph-media { height: calc(100vw * 828 / 1672); bottom: auto; }
-  .lp-photo .lp-hero:has(.q-form) { background: linear-gradient(#e6f1fb, #f4f8fc); }
+  .lp-hero.g-look .ph-media { height: calc(100vw * 828 / 1672); bottom: auto; }
+  .lp-photo .lp-hero.g-look { background: linear-gradient(#e6f1fb, #f4f8fc); }
 }
 .q-form .q-h { margin-bottom: 12px; }
 /* Funnel G address block (components/QuickAddress.tsx): address box wide, floor narrow, then a yes/no elevator switch. */
@@ -473,25 +473,30 @@
 .q-yn button { min-width: 72px; min-height: 40px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-weight: 700; color: var(--color-neutral-700, #4b5563); cursor: pointer; }
 .q-yn button.on { background: var(--lp-blue, #1769e0); color: #fff; box-shadow: 0 2px 6px rgba(16, 52, 99, .2); }
 .q-yn button:focus-visible { outline: 2px solid var(--lp-blue, #1769e0); outline-offset: 2px; }
-/* Funnel G on phones and tablets: a zoomed-out photo strip (the movers' faces show) and tighter
+/* G's header photo (`.g-look`: funnel G, and since 1 Dec 2026 D, E and /f; components/themed/ThemedLanding.tsx → gLook).
+   On phones and tablets: a zoomed-out photo strip (the movers' faces show) and tighter
    gaps around the card, so "המשך" is above the fold on most phones (owner's choice: small phones like iPhone SE may scroll). Other funnels' landing pages are unchanged. */
 @media (max-width: 1179px) {
-  .lp-hero:has(.q-form) .ph-top { height: 56px; }
-  .lp-hero:has(.q-form) .ph-media { height: 180px; }
+  .lp-hero.g-look .ph-top { height: 56px; }
+  .lp-hero.g-look .ph-media { height: 180px; }
   /* G's own phone photo (public/hero-g-mobile.webp, owner's edit of the hero photo with a real skyline instead of the pale
      block kept empty for the desktop form), cropped to the movers' upper bodies. A background, so a phone never gets the desktop photo. */
-  .lp-hero:has(.q-form) .ph-media picture { display: none; }
-  .lp-hero:has(.q-form) .ph-media { background: #dfeaf5 url(/hero-g-mobile.webp) center / cover no-repeat; }
-  .lp-hero:has(.q-form) .ph-media::after { height: 40px; }
-  .lp-hero:has(.q-form) .ph-grid { gap: 8px; margin-top: -24px; }
-  .lp-hero:has(.q-form) h1 { margin-bottom: 2px; }
+  .lp-hero.g-look .ph-media picture { display: none; }
+  .lp-hero.g-look .ph-media { background: #dfeaf5 url(/hero-g-mobile.webp) center / cover no-repeat; }
+  .lp-hero.g-look .ph-media::after { height: 40px; }
+  .lp-hero.g-look .ph-grid { gap: 8px; margin-top: -24px; }
+  .lp-hero.g-look h1 { margin-bottom: 2px; }
   .ph-card .lp-card.q-form { padding: 10px 16px 12px; }
   .q-form .q-h { margin-bottom: 4px; }
   .q-form .stack { gap: 8px; }
   .q-form .q-yn-wrap { margin: 12px 0 18px; } /* room above and below the elevator row */
   /* the two icons start below the fold on every phone: the gap grows with the screen height (svh = with the browser bars shown) */
-  .lp-hero:has(.q-form) .ph-mobile-points { margin-top: max(48px, calc(100svh - 600px)); }
+  .lp-hero.g-look .ph-mobile-points { margin-top: max(48px, calc(100svh - 600px)); }
   .q-form .lp-secure { margin-top: 8px; }
+  /* D, E and /f with G's photo: a tighter card (like G's), so "המשך" comes up above the fold on regular phones */
+  .g-look .ph-card .lp-card.lp-form:not(.q-form) { padding: 12px 16px 14px; }
+  .g-look .lp-form:not(.q-form) .lp-card-title { font-size: 22px; margin-bottom: 10px; }
+  .g-look .lp-form:not(.q-form) .lp-fields { gap: 8px; }
   /* WhatsApp sits in the card, right under "המשך", instead of floating (so it is always on the page and never covers the button) */
   main:has(.q-form) .wa-float { display: none; }
   .q-after { display: flex; align-items: center; gap: 12px; margin-top: 14px; } /* WhatsApp a little further below "המשך" */
@@ -504,16 +509,18 @@
 
 @media (min-width: 1180px) { .q-after .q-wa { display: none; } .q-after { display: block; } }
 
-/* Funnel G steps (/g/steps, FlowShell strip): on phones, the same layout as G's landing page: logo bar, the same photo strip
+/* G's photo strip on the steps pages (`.fl-stripped`: /g/steps, and since 1 Dec 2026 /d/steps and /e/steps; FlowShell `strip`).
+   `.fl-quick` = G only (tighter headings). On phones, the same layout as G's landing page: logo bar, the same photo strip
    (public/hero-g-mobile.webp, 180px), then the card. Desktop keeps the usual steps background. */
 .fl-strip { display: none; }
 @media (max-width: 1179px) {
-  .fl-quick .fl-bg { display: none; }
-  .fl-quick .fl-head { height: 56px; }
-  .fl-quick .fl-strip { display: block; position: relative; height: 180px; margin: 0;
+  .fl-stripped .fl-bg { display: none; }
+  .fl-stripped .fl-head { height: 56px; }
+  .fl-stripped .fl-strip { display: block; position: relative; height: 180px; margin: 0;
     background: #dfeaf5 url(/hero-g-mobile.webp) center / cover no-repeat; }
-  .fl-quick .fl-strip::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40px; background: linear-gradient(to bottom, transparent, #eaf2fa); }
-  .lp-photo.fl-quick .fl-main { padding-top: 0; margin-top: -24px; }
+  .fl-stripped .fl-strip::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40px; background: linear-gradient(to bottom, transparent, #eaf2fa); }
+  .lp-photo.fl-stripped .fl-main { padding-top: 0; margin-top: -24px; }
+  .lp-photo.fl-stripped:not(.fl-quick) .fl-main { margin-top: 4px; } /* D and E: their progress bar starts below the photo, not on it */
   .fl-quick .wiz-card, .fl-quick .wiz-card.blueprint { padding-top: 18px; }
   /* the next button must be above the fold on every G step: smaller headings, a shorter subtitle */
   .fl-quick .wiz-card h1, .fl-quick .wiz-card h2 { font-size: 23px; margin-bottom: 12px; }
@@ -521,18 +528,18 @@
   .fl-quick .wiz-actions { margin-top: 18px; }
 }
 .q-contact { align-items: start; }
-.fl-quick .q-addr-row { grid-template-columns: minmax(0, 1fr) 108px; } /* steps fields have more padding: room for "קרקע = 0" */
+.lp-flow .q-addr-row { grid-template-columns: minmax(0, 1fr) 108px; } /* steps fields have more padding: room for "קרקע = 0" */
 .q-legal { margin-top: 12px; font-size: 12.5px; }
 
 /* Funnel G desktop (owner, 30 Nov 2026): card 75px lower and 25px further left; the headline block starts level with the
    card, a little smaller and narrower so it stays off the greenery; the two icons smaller, right under the text, on the sky. */
 @media (min-width: 1180px) {
-  .lp-hero:has(.q-form) .ph-grid { padding-top: calc(100vw * 828 / 1672 * .23 + 75px); }
-  .ph-card:has(.q-form) { margin-right: calc(17.8% + 25px); }
-  .lp-hero:has(.q-form) .ph-copy { top: calc(100vw * 828 / 1672 * .23 + 75px + .6vw); right: calc(55% + 48px); width: 31%; }
-  .lp-photo .lp-hero:has(.q-form) h1 { font-size: 3.3vw; }
-  .lp-photo .lp-hero:has(.q-form) .lp-sub { font-size: 1.3vw; max-width: 23vw; margin-inline-end: auto; margin-inline-start: 0; } /* wraps before the plant */
-  .lp-hero:has(.q-form) .ph-copy .ph-points { margin-top: 1.6vw; margin-inline-start: 0; max-width: 15vw; }
-  .lp-hero:has(.q-form) .ph-copy .ph-points li { font-size: .95vw; }
-  .lp-hero:has(.q-form) .ph-copy .ph-points svg { width: 2vw; height: 2vw; }
+  .lp-hero.g-look .ph-grid { padding-top: calc(100vw * 828 / 1672 * .23 + 75px); }
+  .g-look .ph-card { margin-right: calc(17.8% + 25px); }
+  .lp-hero.g-look .ph-copy { top: calc(100vw * 828 / 1672 * .23 + 75px + .6vw); right: calc(55% + 48px); width: 31%; }
+  .lp-photo .lp-hero.g-look h1 { font-size: 3.3vw; }
+  .lp-photo .lp-hero.g-look .lp-sub { font-size: 1.3vw; max-width: 23vw; margin-inline-end: auto; margin-inline-start: 0; } /* wraps before the plant */
+  .lp-hero.g-look .ph-copy .ph-points { margin-top: 1.6vw; margin-inline-start: 0; max-width: 15vw; }
+  .lp-hero.g-look .ph-copy .ph-points li { font-size: .95vw; }
+  .lp-hero.g-look .ph-copy .ph-points svg { width: 2vw; height: 2vw; }
 }

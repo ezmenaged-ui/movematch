@@ -62,6 +62,14 @@ function LangSwitch({ href, locale }: { href: string; locale: Locale }) {
 
 type P = { funnel: Funnel; entry: Entry; whatsapp: boolean; locale: Locale; alt: string | null };
 
+/**
+ * Funnel G's header photo (owner, 1 Dec 2026: also D, E and /f): on phones a short photo strip (public/hero-g-mobile.webp)
+ * with the card right under it; on desktop G's own photo with the real skyline (public/hero-g-desktop.webp). Hebrew photo
+ * pages only; the homepage (D on /, entry 'home') and the English pages keep the original photo. Styles: `.g-look` in landing.css.
+ */
+export const gLook = (funnel: Funnel, entry: Entry, locale: Locale) =>
+  funnel === 'g' || ((funnel === 'd' || funnel === 'e') && locale === 'he' && entry !== 'home');
+
 function ArtLanding({ funnel, entry, whatsapp, locale, alt }: P) {
   const d = t(locale);
   return (
@@ -101,13 +109,14 @@ function Points({ mobile = false, locale }: { mobile?: boolean; locale: Locale }
 function PhotoLanding({ funnel, entry, whatsapp, locale, alt }: P) {
   const d = t(locale);
   const h = d.hero.photo;
+  const g = gLook(funnel, entry, locale);
   return (
     <div className={`lp lp-photo${whatsapp ? ' lp-has-wa' : ''}`} id="top">
-      <section className="lp-hero">
+      <section className={`lp-hero${g ? ' g-look' : ''}`}>
         <div className="ph-media">
           <picture>
-            {/* Funnel G's desktop photo: the owner's edit with a real skyline (phones use a background strip, see landing.css). */}
-            <source media="(min-width: 1180px)" srcSet={funnel === 'g' ? '/hero-g-desktop.webp 1782w' : '/hero-real-800.webp 836w, /hero-real-1600.webp 1672w'} sizes="100vw" />
+            {/* G's desktop photo (G, D, E, /f): the owner's edit with a real skyline (phones use a background strip, see landing.css). */}
+            <source media="(min-width: 1180px)" srcSet={g ? '/hero-g-desktop.webp 1782w' : '/hero-real-800.webp 836w, /hero-real-1600.webp 1672w'} sizes="100vw" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hero-real-mobile.webp" width={392} height={628} alt={d.hero.heroAlt} fetchPriority="high" />
           </picture>

@@ -82,7 +82,8 @@ export function LeadCard({ funnel, theme, entry = null, whatsapp = false, locale
       <input className="visually-hidden" tabIndex={-1} autoComplete="off" aria-hidden name="website" value={hp} onChange={(e) => setHp(e.target.value)} />
       <button type="submit" className="lp-btn" aria-busy={busy} disabled={busy}>
         {busy && <Spinner />}
-        {art ? <><span>{d.submitArt}</span> <ChevronLeft size={24} strokeWidth={2.5} aria-hidden /></> : <><span>{d.submitPhoto}</span> <ArrowLeft size={24} strokeWidth={2.25} aria-hidden /></>}
+        {/* D, E and /f (Hebrew photo pages, not the homepage): "המשך" since 1 Dec 2026, like G. */}
+        {art ? <><span>{d.submitArt}</span> <ChevronLeft size={24} strokeWidth={2.5} aria-hidden /></> : <><span>{(funnel === 'd' || funnel === 'e') && locale === 'he' && entry !== 'home' ? d.next : d.submitPhoto}</span> <ArrowLeft size={24} strokeWidth={2.25} aria-hidden /></>}
       </button>
       <LegalNote className="lp-legal" locale={locale} />
       {fail && <div className="lp-err" role="alert" style={{ textAlign: 'center' }}>{fail}</div>}

@@ -300,7 +300,7 @@ export function Wizard({ funnel = 'b' }: { funnel?: 'b' | 'd' | 'e' }) {
   if (!ready) return <FlowShell theme={null} />;
 
   return (
-    <FlowShell theme={theme} progress={`${step}/${TOTAL}${isD && step === S_ITEMS ? ` · ${w.optional}` : ''}`}>
+    <FlowShell theme={theme} strip={(isD || isE) && locale === 'he' && theme === 'photo'} progress={`${step}/${TOTAL}${isD && step === S_ITEMS ? ` · ${w.optional}` : ''}`}>
         <div className="wiz">
           <div className="progress progress-labeled" style={{ gridTemplateColumns: `repeat(${TOTAL}, 1fr)` }} aria-label={w.stepAria(step, TOTAL)}>
             {LABELS.map((l, i) => {
