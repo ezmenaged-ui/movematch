@@ -126,7 +126,9 @@ export async function updateLead(ref: LeadRef, fields: Record<string, unknown>) 
  *   B: 0_landing → 1_contact → 2_from → 3_to → 4_when → 5_items → 6_done (until 13 Nov 2026 step 5 was 5_video)
  *   C: 0_landing → 1_contact → 2_details → 3_done
  *   D: 0_landing → 1_contact → 2_from → 3_to → 4_when → 5_items → 6_video → 7_done
- * Conversions for Google Ads: `generate_lead` (name + phone saved, every funnel) and `lead_complete` (full details).
+ * Conversions for Google Ads (since 2 Dec 2026, owner's decision): `lead_complete` = the lead's phone was saved by the backend
+ * (same moment as `generate_lead`, every funnel; see trackLeadSaved). `lead_details_complete` = the client also finished every
+ * question (this was `lead_complete`'s meaning before 2 Dec 2026). `qualify_lead` stays separate (lib/qualify.ts).
  */
 export function funnelParams(funnel: string, theme?: string | null) {
   const t = theme || 'photo';
@@ -151,7 +153,7 @@ function sendAnalytics(event: string, data: Record<string, unknown>) {
   w.dataLayer.push({ event, ...data });
   w.gtag?.('event', event, data);
   if (event === 'lead_created') w.fbq?.('track', 'Lead', data);
-  if (event === 'lead_complete') w.fbq?.('track', 'CompleteRegistration', data);
+  if (event === 'lead_details_complete') w.fbq?.('track', 'CompleteRegistration', data); // Pixel keeps its old meaning: all details in
 }
 
 /**
@@ -176,11 +178,11 @@ function clarityTags(event: string, data: Record<string, unknown>, qa: boolean) 
   }
   if (event === 'wa_cta_click') { c('set', 'wa_click', 'yes'); c('event', 'wa_cta_click'); }
   if (data.lead_id) c('set', 'lead_id', String(data.lead_id));
-  if (event === 'generate_lead' || event === 'lead_complete' || event === 'qualify_lead') { c('set', 'lead', event); c('event', event); }
+  if (event === 'generate_lead' || event === 'lead_complete' || event === 'lead_details_complete' || event === 'qualify_lead') { c('set', 'lead', event); c('event', event); }
 }
 
 /**
- * Lead events that must count once per lead (lead_complete, qualify_lead): fired only the first time for this lead_id
+ * Lead events that must count once per lead (generate_lead, lead_complete, lead_details_complete, qualify_lead): fired only the first time for this lead_id
  * in this browser, so a reload, the Back button or a second submit doesn't count the same lead twice.
  * GA4 / Google Ads dedupe on top of this: every event carries lead_id, and the Ads conversion is set to count "One".
  */
@@ -189,6 +191,19 @@ export function trackOnce(event: string, leadId: string, data: Record<string, un
   try { if (localStorage.getItem(key)) return false; localStorage.setItem(key, '1'); } catch { /* private mode: still send */ }
   track(event, { lead_id: leadId, ...attributionParams(), ...data });
   return true;
+}
+
+/**
+ * The lead's contact (name + phone) was saved by the backend: call only with the id that createLead returned, never on
+ * a click, a typed phone or a failed check. Fires `lead_created`, then `generate_lead` and `lead_complete` (the Google Ads conversion) once
+ * per lead_id (trackOnce). No phone, name or email is sent: only lead_id, funnel parameters and UTMs / click-id type.
+ * The honeypot's fake reply (id 'ok', app/api/leads/route.ts) is not a real lead and fires nothing.
+ */
+export function trackLeadSaved(leadId: string, data: Record<string, unknown>) {
+  if (!/^[0-9a-f-]{36}$/i.test(leadId)) return;
+  track('lead_created', data); // Meta Pixel 'Lead'
+  trackOnce('generate_lead', leadId, data);
+  trackOnce('lead_complete', leadId, data);
 }
 
 /** Each clip may be at most 4 minutes (small tolerance for metadata rounding). */

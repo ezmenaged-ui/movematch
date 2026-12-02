@@ -479,7 +479,10 @@ async function ensureLead(c: Ctx): Promise<'ok' | 'recent' | 'invalid'> {
   const { id, token } = data as { id: string; token: string };
   c.st.lead_id = id; c.st.lead_token = token;
   await save(c.digits, { lead_id: id, lead_token: token });
+  // The chat's first answer saved the lead with the customer's WhatsApp number: that is the conversion (lead_complete).
+  // Opening the chat or tapping a WhatsApp button is not: nothing is sent until this point. Once per lead (lead_id guard above).
   ga(c, 'generate_lead', {});
+  ga(c, 'lead_complete', {});
   return 'ok';
 }
 
@@ -494,8 +497,8 @@ async function updateLead(c: Ctx, fields: Record<string, unknown>) {
  * GA4 events for funnel F (server-side, lib/gaServer.ts). Same names and parameters as the web funnels, plus:
  *   ad_group / utm_campaign = F1 / F2 / F3 (which starter message, i.e. which Google Ads message asset), click_id_type = 'none'
  *   (a WhatsApp message-asset click carries no gclid into the chat, see TRACKING.md).
- * Events: wa_conversation_start (first message of a chat) → funnel_step … → generate_lead (lead saved) →
- *   wa_questionnaire_complete (all answers in) → lead_complete (backend saved it complete) → qualify_lead (lib/qualify.ts, once per lead).
+ * Events: wa_conversation_start (first message of a chat) → funnel_step … → generate_lead + lead_complete (lead saved with the phone) →
+ *   wa_questionnaire_complete (all answers in) → lead_details_complete (backend saved it complete) → qualify_lead (lib/qualify.ts, once per lead).
  */
 function ga(c: Ctx, event: string, params: Record<string, unknown>) {
   const all = {
@@ -700,7 +703,7 @@ export async function handleFunnelMessage(m: { digits: string; name: string; bod
         const row = await updateLead(c, { name: (st.test ? 'QA ' : '') + name, status: 'complete', furthest_step: STEP_NO.done });
         if (row) {
           step(c, 'done');
-          ga(c, 'lead_complete', { has_video: (row.videos?.length || 0) > 0 });
+          ga(c, 'lead_details_complete', { has_video: (row.videos?.length || 0) > 0 });
           const q = await markQualified(row);
           if (q.newly) ga(c, 'qualify_lead', { has_inventory: q.has_inventory });
           else if (!q.qualified) console.warn(`[wa-funnel] lead ${row.id} complete but not qualified: ${q.missing.join(', ')}`);

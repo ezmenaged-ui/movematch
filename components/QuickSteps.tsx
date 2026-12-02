@@ -3,7 +3,7 @@ import { Check } from 'lucide-react';
 import { FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { clearHandoff, liveHandoff, loadHandoff } from '@/lib/handoff';
-import { createLead, funnelParams, LeadGoneError, LeadRef, PhoneRecentError, track, trackOnce, trackStep, updateLead } from '@/lib/client';
+import { createLead, funnelParams, LeadGoneError, LeadRef, PhoneRecentError, trackLeadSaved, trackOnce, trackStep, updateLead } from '@/lib/client';
 import { Address, isValidName, isValidPhone, msgs, normalizePhone, phoneRecentMsg, ROOMS_OPTIONS, Rooms } from '@/lib/validate';
 import { clearQuick, emptyQuickAddress, loadQuick, quickAddr, saveQuick, validateQuick } from '@/lib/quick';
 import { FlowShell } from './themed/FlowShell';
@@ -61,7 +61,7 @@ export function QuickSteps() {
   async function complete(r: LeadRef, details: Record<string, unknown>) {
     const res = await updateLead(r, { ...details, status: 'complete', furthest_step: S_DONE, video_skipped: false }); // G never asks for a video: not "skipped"
     const ev = { ...funnelParams(FUNNEL, THEME), has_video: false, has_items: false };
-    trackOnce('lead_complete', r.id, ev);
+    trackOnce('lead_details_complete', r.id, ev);
     if (res?.new_qualified) trackOnce('qualify_lead', r.id, { ...ev, has_inventory: !!res.has_inventory });
     clearQuick(); clearHandoff();
   }
@@ -149,8 +149,7 @@ export function QuickSteps() {
           r = await createLead('quick', { ...fields, ...details, city: fromCity, theme: THEME, status: 'partial', furthest_step: S_CONTACT, landing_path: landing }, hp);
           setRef(r);
           const fp = funnelParams(FUNNEL, THEME);
-          track('lead_created', fp);
-          trackOnce('generate_lead', r.id, fp);
+          trackLeadSaved(r.id, fp); // generate_lead + lead_complete: the phone is saved
         }
         await complete(r, details);
         go(S_DONE);

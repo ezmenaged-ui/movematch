@@ -87,7 +87,7 @@ export function SingleForm() {
         status: 'complete', furthest_step: 5, video_skipped: skipped && !hasVideo, move_when: when, priority,
         move_from: { ...from, elevator: from.elevator ?? false }, move_to: { ...to, elevator: to.elevator ?? false },
       });
-      trackOnce('lead_complete', ref.id, funnelParams('c', theme));
+      trackOnce('lead_details_complete', ref.id, funnelParams('c', theme));
       if (res?.new_qualified) trackOnce('qualify_lead', ref.id, { ...funnelParams('c', theme), has_inventory: !!res.has_inventory });
       trackStep('c', theme, 3, 'done');
       setDone(true);

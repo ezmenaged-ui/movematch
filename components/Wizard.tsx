@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { clearHandoff, FlowTheme, liveHandoff, loadHandoff, saveHandoff, VARIANT } from '@/lib/handoff';
 import { FlowShell } from './themed/FlowShell';
-import { createLead, fmtDuration, funnelParams, LeadGoneError, LeadRef, PhoneRecentError, track, trackOnce, trackStep, updateLead } from '@/lib/client';
+import { createLead, fmtDuration, funnelParams, LeadGoneError, LeadRef, PhoneRecentError, track, trackLeadSaved, trackOnce, trackStep, updateLead } from '@/lib/client';
 import { Address, emptyAddress, emptyWhen, isValidName, isValidPhone, msgs, phoneRecentMsg, normalizePhone, validateAddress, validateWhen, When, whenText } from '@/lib/validate';
 import { lp } from '@/lib/i18n';
 import { cityEn } from '@/lib/cities';
@@ -172,7 +172,7 @@ export function Wizard({ funnel = 'b' }: { funnel?: 'b' | 'd' | 'e' }) {
         const fields = { name: name.trim(), phone: normalizePhone(phone) };
         let r = ref;
         if (r) await updateLead(r, fields);
-        else { r = await createLead('wizard', { ...fields, furthest_step: 1 }, hp); setRef(r); up.attach(r); track('lead_created', funnelParams(funnel, theme)); trackOnce('generate_lead', r.id, funnelParams(funnel, theme)); trackStep(funnel, theme, 1, 'contact'); }
+        else { r = await createLead('wizard', { ...fields, furthest_step: 1 }, hp); setRef(r); up.attach(r); trackLeadSaved(r.id, funnelParams(funnel, theme)); trackStep(funnel, theme, 1, 'contact'); }
         go(2);
       } catch (e) {
         if (e instanceof PhoneRecentError) setErr({ phone: phoneRecentMsg(e.until, locale) });
@@ -268,7 +268,7 @@ export function Wizard({ funnel = 'b' }: { funnel?: 'b' | 'd' | 'e' }) {
           try { res = await updateLead(ref, all); } catch (e) {
             if (!(e instanceof LeadGoneError)) throw e;
             // The lead was deleted while the page was open (e.g. a cleanup): open a fresh one with every detail, once.
-            // Videos already uploaded belonged to the old lead and are not carried over. No new generate_lead event.
+            // Videos already uploaded belonged to the old lead and are not carried over. No new generate_lead / lead_complete event (same person, already counted).
             const fresh = await createLead(VARIANT[funnel], { name, phone, city: from.city, theme, status: 'partial', furthest_step: 1 });
             setRef(fresh); up.attach(fresh);
             saveHandoff({ funnel, ref: fresh, name, phone, city: from.city, theme });
@@ -287,7 +287,7 @@ export function Wizard({ funnel = 'b' }: { funnel?: 'b' | 'd' | 'e' }) {
             ...funnelParams(funnel, theme), ...(isE && mode ? { info_choice: mode } : {}),
             has_video: up.usable.length > 0 || remote > 0, has_items: items.list.length > 0,
           };
-          trackOnce('lead_complete', sent.id, ev);
+          trackOnce('lead_details_complete', sent.id, ev);
           if (res?.new_qualified) trackOnce('qualify_lead', sent.id, { ...ev, has_inventory: !!res.has_inventory });
         }
         go(S_DONE);

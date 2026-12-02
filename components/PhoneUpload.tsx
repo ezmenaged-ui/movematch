@@ -44,7 +44,7 @@ export function PhoneUpload({ id, token, tender, backToDesktop = false }: { id: 
       const r = await updateLead({ id, token }, { status: 'complete', furthest_step: 6, video_skipped: false });
       // Finished on the phone (QR hand-off): same events as the desktop page, with the funnel the backend has for this lead.
       const ev = { ...funnelParams(r.funnel || 'unknown', r.theme), via: 'phone' };
-      trackOnce('lead_complete', id, ev);
+      trackOnce('lead_details_complete', id, ev);
       if (r.new_qualified) trackOnce('qualify_lead', id, { ...ev, has_inventory: !!r.has_inventory });
       setFinished(true);
     } catch { setFail(T.common.fail); } finally { setBusy(false); }
