@@ -422,6 +422,12 @@ export const en: Dict = {
     sumRooms: 'Rooms',
     doneTitle: 'Got it. Your quotes are on the way.',
     doneBody: 'We sent your details to rated movers in your area. The quotes will come to your phone.',
+    moversH: 'These are our movers',
+    moversSub: 'You leave your details, and they send you a price. Free, no commitment.',
+    moversYears: (n: number) => `${n}+ years of experience`,
+    moversProfile: 'Full profile',
+    moversAll: 'All movers',
+    moversCta: 'Get quotes from these movers',
   },
   trustRow: { real: 'Real, professional movers', alt: 'MoveMatch movers', sideAlt: 'MoveMatch movers next to the truck' },
 };

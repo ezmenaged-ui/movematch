@@ -54,7 +54,6 @@ export function QuickSteps() {
   const [err, setErr] = useState<Record<string, string>>({});
   const [fail, setFail] = useState('');
   const [busy, setBusy] = useState(false);
-  const [warned, setWarned] = useState(false); // the "no city found" reminder was shown once for the destination text
   const [ref, setRef] = useState<LeadRef | null>(null);
   const stepRef = useRef(step);
   stepRef.current = step;
@@ -69,7 +68,7 @@ export function QuickSteps() {
 
   useEffect(() => {
     const d = loadQuick();
-    if (d && !Object.keys(validateQuick(d.from, 'he', true)).length) {
+    if (d && !Object.keys(validateQuick(d.from, 'he')).length) {
       setFrom(d.from); setTo(d.to || emptyQuickAddress()); setLanding(d.landing || '/g/photo');
       setStep(Math.max(S_TO, Math.min(d.step || S_TO, S_CONTACT)));
       setReady(true);
@@ -119,8 +118,7 @@ export function QuickSteps() {
     setFail('');
     if (!from) return;
     if (step === S_TO) {
-      const er = validateQuick(to, 'he', warned);
-      if (er.city) setWarned(true);
+      const er = validateQuick(to, 'he');
       setAddrErr(er);
       if (!Object.keys(er).length) go(S_ROOMS);
       return;
@@ -137,7 +135,7 @@ export function QuickSteps() {
       setErr(er);
       if (Object.keys(er).length) return;
       // Reached by Back/Forward without the earlier checks: send them to the step that is missing.
-      if (Object.keys(validateQuick(to, 'he', true)).length) { go(S_TO); setAddrErr(validateQuick(to, 'he', true)); return; }
+      if (Object.keys(validateQuick(to, 'he')).length) { go(S_TO); setAddrErr(validateQuick(to, 'he')); return; }
       if (!from.rooms) { go(S_ROOMS); setAddrErr({ rooms: MSG.rooms }); return; }
       setBusy(true);
       try {
@@ -190,7 +188,7 @@ export function QuickSteps() {
             {step === S_TO && (
               <>
                 <h2>{q.toH}</h2>
-                <QuickAddress value={to} onChange={(a) => { if (a.address !== to.address) setWarned(false); setTo(a); setAddrErr({}); }} errors={addrErr} />
+                <QuickAddress value={to} onChange={(a) => { setTo(a); setAddrErr({}); }} errors={addrErr} />
               </>
             )}
 

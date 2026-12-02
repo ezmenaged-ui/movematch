@@ -12,11 +12,15 @@ import { QaBanner } from '../QaBanner';
 import { DEFAULT_LOCALE, lp, t, type Locale } from '@/lib/i18n';
 import { WhatsAppFloat } from './WhatsAppFloat';
 import { FootLinks } from './FootLinks';
+import { MoversSection } from './MoversSection';
+import type { PublicMover } from '@/lib/publicMovers';
 
-function Below({ locale }: { locale: Locale }) {
+/** movers: funnel G only: the "our movers" cards replace the "how it works" and "why" sections (owner, 2 Dec 2026). */
+function Below({ locale, movers }: { locale: Locale; movers?: PublicMover[] }) {
   const d = t(locale);
   return (
     <>
+      {movers ? (movers.length > 0 && <MoversSection movers={movers} locale={locale} />) : <>
       <section className="lp-sec" id="how">
         <div className="lp-wrap">
           <h2>{d.how.title}</h2>
@@ -34,6 +38,7 @@ function Below({ locale }: { locale: Locale }) {
           <a href="#top" className="lp-btn lp-btn-inline">{d.why.cta}</a>
         </div>
       </section>
+      </>}
       <footer className="lp-foot">
         <div className="lp-wrap">
           <span>© {new Date().getFullYear()} <span translate="no">MoveMatch</span> · {locale === 'en' ? LEGAL.entityShortEn : LEGAL.entityShort}, {d.footer.companyId} {LEGAL.companyId}</span>
@@ -60,7 +65,7 @@ function LangSwitch({ href, locale }: { href: string; locale: Locale }) {
   return <a className="lp-lang" href={href} hrefLang={l.switchLang} lang={l.switchLang} aria-label={l.switchAria}><Globe size={16} strokeWidth={1.75} aria-hidden /> {l.switchLabel}</a>;
 }
 
-type P = { funnel: Funnel; entry: Entry; whatsapp: boolean; locale: Locale; alt: string | null };
+type P = { funnel: Funnel; entry: Entry; whatsapp: boolean; locale: Locale; alt: string | null; movers?: PublicMover[] };
 
 /**
  * Funnel G's header photo (owner, 1 Dec 2026: also D, E and /f): on phones a short photo strip (public/hero-g-mobile.webp)
@@ -106,7 +111,7 @@ function Points({ mobile = false, locale }: { mobile?: boolean; locale: Locale }
   );
 }
 
-function PhotoLanding({ funnel, entry, whatsapp, locale, alt }: P) {
+function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers }: P) {
   const d = t(locale);
   const h = d.hero.photo;
   const g = gLook(funnel, entry, locale);
@@ -139,11 +144,20 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt }: P) {
       </section>
       <div className="ph-proof">
         <div className="lp-wrap">
-          <span className="ph-proof-item">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/movers-faces.webp" alt="" width={300} height={176} aria-hidden />
-            <span>{d.hero.proofReal}</span>
-          </span>
+          {/* With the movers section (G), the faces lead to it: visitors tapped them to check the movers are real. */}
+          {movers?.length ? (
+            <a className="ph-proof-item ph-proof-link" href="#movers">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/movers-faces.webp" alt="" width={300} height={176} aria-hidden />
+              <span>{d.hero.proofReal}</span>
+            </a>
+          ) : (
+            <span className="ph-proof-item">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/movers-faces.webp" alt="" width={300} height={176} aria-hidden />
+              <span>{d.hero.proofReal}</span>
+            </span>
+          )}
           <span className="ph-proof-sep" aria-hidden />
           <span className="ph-proof-item">
             <span className="ph-stars" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={18} fill="currentColor" strokeWidth={0} />)}</span>
@@ -151,7 +165,7 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt }: P) {
           </span>
         </div>
       </div>
-      <Below locale={locale} />
+      <Below locale={locale} movers={movers} />
     </div>
   );
 }
@@ -161,15 +175,16 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt }: P) {
  * 'qa' on the /qa test area (nothing is sent; a banner says so), nothing on the live funnels.
  * whatsapp: the /f landing (funnel E's page with a WhatsApp option in the lead card, see components/themed/WhatsAppCta.tsx).
  * locale: the page language (lib/i18n). Every landing except /qa also gets the floating WhatsApp button (WhatsAppFloat.tsx).
+ * movers: funnel G (photo): the public movers (lib/publicMovers.ts), shown as cards under the hero instead of "how it works".
  */
-export function ThemedLanding({ funnel, theme, entry = null, whatsapp = false, locale = DEFAULT_LOCALE }: { funnel: Funnel; theme: Theme; entry?: Entry; whatsapp?: boolean; locale?: Locale }) {
+export function ThemedLanding({ funnel, theme, entry = null, whatsapp = false, locale = DEFAULT_LOCALE, movers }: { funnel: Funnel; theme: Theme; entry?: Entry; whatsapp?: boolean; locale?: Locale; movers?: PublicMover[] }) {
   const alt = entry === 'qa' ? null : altPath(locale, funnel, entry, whatsapp);
   return (
     <main>
       {entry === 'qa' && <QaBanner always />}
       {theme === 'art'
         ? <ArtLanding funnel={funnel} entry={entry} whatsapp={whatsapp} locale={locale} alt={alt} />
-        : <PhotoLanding funnel={funnel} entry={entry} whatsapp={whatsapp} locale={locale} alt={alt} />}
+        : <PhotoLanding funnel={funnel} entry={entry} whatsapp={whatsapp} locale={locale} alt={alt} movers={movers} />}
       {entry !== 'qa' && <WhatsAppFloat funnel={funnel} theme={theme} landing={whatsapp ? 'f' : entry === 'home' ? 'home' : funnel} locale={locale} />}
     </main>
   );

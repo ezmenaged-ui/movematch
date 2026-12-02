@@ -543,3 +543,28 @@
   .lp-hero.g-look .ph-copy .ph-points li { font-size: .95vw; }
   .lp-hero.g-look .ph-copy .ph-points svg { width: 2vw; height: 2vw; }
 }
+
+/* Funnel G: "אלה המובילים שלנו" cards under the hero (components/themed/MoversSection.tsx, 2 Dec 2026). */
+a.ph-proof-link { text-decoration: none; color: inherit; }
+a.ph-proof-link span { text-decoration: underline; text-decoration-color: #b9cbe2; text-underline-offset: 4px; }
+.g-mv { background: #f3f7fb; scroll-margin-top: 8px; }
+.g-mv h2 { margin-bottom: 8px; }
+.g-mv-sub { text-align: center; color: var(--lp-muted); font-size: 17px; margin: 0 auto 24px; max-width: 46ch; }
+.g-mv-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.g-mv-card { position: relative; display: flex; flex-direction: column; gap: 8px; background: #fff; border: 1px solid #e3e9f0; border-radius: 16px; padding: 18px; transition: border-color .15s, box-shadow .15s; }
+.g-mv-card:hover { border-color: #b9cbe2; box-shadow: 0 8px 22px rgba(11, 31, 77, .08); }
+.g-mv-head { display: flex; gap: 14px; align-items: center; }
+.g-mv-head .mv-logo { border-radius: 14px; }
+.g-mv-id { display: grid; gap: 4px; min-width: 0; }
+.g-mv-card h3 { font-size: 20px; font-weight: 800; margin: 0; line-height: 1.2; }
+.g-mv-card h3 a { color: var(--lp-navy); text-decoration: none; }
+.g-mv-card h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } /* the whole card opens the profile */
+.g-mv-card:has(h3 a:focus-visible) { outline: 3px solid #7cc4f5; outline-offset: 2px; }
+.g-mv-card h3 a:focus-visible { outline: none; }
+.g-mv-years { justify-self: start; font-size: 13px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #eef4fb; color: var(--lp-navy); }
+.g-mv-card .mv-ratings { margin-top: 2px; }
+.g-mv-card .mv-rating { font-size: 15px; }
+.g-mv-tag { margin: 0; color: var(--lp-ink); font-weight: 500; font-size: 15px; }
+.g-mv-more { margin-top: auto; font-size: 14px; font-weight: 700; color: var(--lp-blue-dk); }
+.g-mv-all { text-align: center; margin: 14px 0 0; }
+.g-mv-all a { color: var(--lp-blue-dk); font-weight: 600; }

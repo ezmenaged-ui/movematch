@@ -33,14 +33,14 @@ export function clearQuick() {
 
 /**
  * One address: the address text (street, number and city in one box), floor, elevator yes/no.
- * `cityWarned`: the city was not recognised once already, so let them continue (small places are not in our list).
+ * Any text is accepted (owner, 2 Dec 2026): a Google suggestion is offered but never required, and no city is demanded.
+ * Before, a missing city stopped the page with a red "no city found" message, and a real visitor gave up there.
+ * No city found → the lead is saved with city '' and the operator routes it by hand.
  */
-export function validateQuick(a: Address, locale: Locale = 'he', cityWarned = false): Partial<Record<keyof Address, string>> {
+export function validateQuick(a: Address, locale: Locale = 'he'): Partial<Record<keyof Address, string>> {
   const m = t(locale).msg, q = t(locale).quick;
   const e: Partial<Record<keyof Address, string>> = {};
-  const text = (a.address || '').trim();
-  if (!text) e.address = q.addressErr;
-  else if (!(a.city || detectCity(text)) && !cityWarned) e.city = q.cityErr;
+  if (!(a.address || '').trim()) e.address = q.addressErr;
   if (!a.floor.trim()) e.floor = m.floor;
   if (a.elevator == null) e.elevator = q.elevatorErr;
   return e;

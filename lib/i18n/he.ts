@@ -431,6 +431,13 @@ export const he = {
     sumRooms: 'חדרים',
     doneTitle: 'קיבלנו. ההצעות בדרך.',
     doneBody: 'שלחנו את הפרטים למובילים מדורגים באזור שלכם. ההצעות יגיעו אליכם לטלפון.',
+    /** The movers section under G's landing card (replaced "איך זה עובד" and "למה רק מובילים מדורגים", 2 Dec 2026). */
+    moversH: 'אלה המובילים שלנו',
+    moversSub: 'אתם משאירים פרטים, והם שולחים לכם הצעת מחיר. חינם ובלי התחייבות.',
+    moversYears: (n: number) => `${n}+ שנות ניסיון`,
+    moversProfile: 'לפרופיל המלא',
+    moversAll: 'לכל המובילים',
+    moversCta: 'קבלו הצעות מחיר מהמובילים',
   },
   trustRow: { real: 'מובילים אמיתיים ומקצועיים', alt: 'המובילים של MoveMatch', sideAlt: 'המובילים של MoveMatch ליד המשאית' },
 };

@@ -20,7 +20,6 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
   const [from, setFrom] = useState<Address>(emptyQuickAddress);
   const [err, setErr] = useState<Partial<Record<keyof Address, string>>>({});
   const [busy, setBusy] = useState(false);
-  const [warned, setWarned] = useState(false); // the "no city found" reminder was shown once for this text
 
   useEffect(() => {
     setEntry(entry); getAttribution(); // keep the ad click (gclid, UTMs) for this visitor
@@ -31,8 +30,7 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const er = validateQuick(from, locale, warned);
-    if (er.city) setWarned(true);
+    const er = validateQuick(from, locale);
     setErr(er);
     if (Object.keys(er).length) {
       requestAnimationFrame(() => document.querySelector('.q-form [aria-invalid="true"], .q-form .invalid')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
@@ -49,7 +47,7 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
     <form className="lp-card lp-form q-form" onSubmit={submit} noValidate>
       {/* No card title: it repeated the page headline, and the button must stay above the fold on phones. */}
       <h2 className="q-h">{d.quick.fromH}</h2>
-      <QuickAddress value={from} onChange={(a) => { if (a.address !== from.address) setWarned(false); setFrom(a); setErr({}); }} errors={err} origin />
+      <QuickAddress value={from} onChange={(a) => { setFrom(a); setErr({}); }} errors={err} origin />
       <button type="submit" className="lp-btn" aria-busy={busy} disabled={busy}>
         <span>{d.quick.next}</span> <ArrowLeft size={24} strokeWidth={2.25} aria-hidden />
       </button>
