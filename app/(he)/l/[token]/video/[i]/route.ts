@@ -11,5 +11,5 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ token: stri
   const lead = await getPublicLead(token);
   const v = lead?.videos[Number(i)];
   if (!v) return new Response('not found', { status: 404 });
-  return videoResponse(v.path, v.parts || 1, req.nextUrl.searchParams.get('download') === '1');
+  return videoResponse(v.path, v.parts || 1, req.nextUrl.searchParams.get('download') === '1', req.headers.get('range'));
 }
