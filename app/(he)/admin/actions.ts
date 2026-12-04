@@ -4,8 +4,17 @@ import { redirect } from 'next/navigation';
 import { db } from '@/lib/db';
 import { cleanUrl } from '@/lib/validate';
 
-export async function setHandled(id: string, handled: boolean) {
-  await db().rpc('mm_admin_set_handled', { p_secret: process.env.MM_ADMIN_SECRET, p_id: id, p_handled: handled });
+/** Move a lead between the admin tabs: open, not relevant, closed. */
+export async function setLeadState(id: string, state: 'open' | 'irrelevant' | 'closed') {
+  const { error } = await db().rpc('mm_admin_set_state', { p_secret: process.env.MM_ADMIN_SECRET, p_id: id, p_state: state });
+  if (error) console.error('[setLeadState]', error.message);
+  revalidatePath('/admin');
+}
+
+/** Erase a lead from the admin (soft delete: deleted_at, the row stays for links and analytics). */
+export async function eraseLead(id: string) {
+  const { error } = await db().rpc('mm_admin_erase', { p_secret: process.env.MM_ADMIN_SECRET, p_id: id });
+  if (error) console.error('[eraseLead]', error.message);
   revalidatePath('/admin');
 }
 

@@ -1,7 +1,7 @@
 'use client';
 import { Send, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { uploadVideo } from '@/lib/client';
 import { addLeadVideo } from '@/app/(he)/admin/actions';
 
@@ -42,4 +42,9 @@ export function ConfirmSend({ question, label }: { question: string; label: stri
       <Send size={14} /> {label}
     </button>
   );
+}
+
+/** A submit button that asks first (erase a lead, and the like). */
+export function ConfirmButton({ question, children, className = 'btn btn-secondary adm-btn' }: { question: string; children: ReactNode; className?: string }) {
+  return <button type="submit" className={className} onClick={(e) => { if (!window.confirm(question)) e.preventDefault(); }}>{children}</button>;
 }

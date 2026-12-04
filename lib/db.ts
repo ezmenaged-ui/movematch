@@ -51,6 +51,8 @@ export type LeadRow = {
   theme?: 'photo' | 'art' | null;
   user_agent: string | null;
   handled: boolean;
+  admin_state?: 'irrelevant' | 'closed' | null;
+  deleted_at?: string | null;
   share_token: string;
   client_token?: string;
   tender_no: number | null;

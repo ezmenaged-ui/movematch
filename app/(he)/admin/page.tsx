@@ -1,14 +1,15 @@
 import { AdminHero, AdminShell, StatCard } from '@/components/AdminShell';
 import { headers } from 'next/headers';
-import { CircleCheck, ChevronDown, Inbox, MessageCircle, Phone, Send, Truck, UserRoundX } from 'lucide-react';
+import { Ban, CircleCheck, ChevronDown, Inbox, MessageCircle, Phone, RotateCcw, Send, Trash2, Truck, UserRoundX } from 'lucide-react';
+import Link from 'next/link';
 import { db, LeadRow } from '@/lib/db';
 import { tenderRef } from '@/lib/publicLead';
 import { ItemsTable } from '@/components/ItemsTable';
 import { LeadsFilter } from '@/components/LeadsFilter';
 import { craneText, elevatorText, parkingText, roomsText, whenText } from '@/lib/validate';
 import { CloseCard, CopyButton } from '@/components/CopyButton';
-import { sendLeadToMovers, setBidHidden, setHandled } from './actions';
-import { AdminVideoUpload, ConfirmSend } from '@/components/AdminLeadTools';
+import { eraseLead, sendLeadToMovers, setBidHidden, setLeadState } from './actions';
+import { AdminVideoUpload, ConfirmButton, ConfirmSend } from '@/components/AdminLeadTools';
 import { autoSentToArea, recipientsFrom, type ActiveMover, type MoverAreaRow } from '@/lib/automations';
 import { isTestLead } from '@/lib/qa';
 import { missingInfo } from '@/lib/moverFormat';
@@ -48,13 +49,18 @@ function Addr({ title, a, fallback }: { title: string; a: Record<string, unknown
   );
 }
 
-const STATUS: Record<string, string> = { complete: 'מלאים', partial: 'לא סיימו', offers: 'עם הצעות', open: 'לא טופלו', handled: 'טופלו' };
+const STATUS: Record<string, string> = { complete: 'מלאים', partial: 'לא סיימו', offers: 'עם הצעות' };
+// Admin tabs: every lead is open (admin_state null), not relevant or closed. Erased leads never reach this page.
+const TABS = [{ v: 'open', label: 'פתוחים' }, { v: 'irrelevant', label: 'לא רלוונטיים' }, { v: 'closed', label: 'נסגרו' }] as const;
+type Tab = (typeof TABS)[number]['v'];
+const tabOf = (l: { admin_state?: string | null }): Tab => (l.admin_state === 'irrelevant' || l.admin_state === 'closed' ? l.admin_state : 'open');
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string; f?: string; v?: string; open?: string; sent?: string; of?: string; senderr?: string }> }) {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string; f?: string; v?: string; t?: string; open?: string; sent?: string; of?: string; senderr?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q || '').trim();
   const fs = (sp.f || '').split(',').filter((x) => STATUS[x]);
   const vs = (sp.v || '').split(',').filter((x) => V[x]);
+  const tab: Tab = TABS.some((x) => x.v === sp.t) ? (sp.t as Tab) : 'open';
   const [{ data, error }, { data: bidData }] = await Promise.all([
     db().rpc('mm_admin_list', { p_secret: process.env.MM_ADMIN_SECRET, p_limit: 500 }),
     db().rpc('mm_admin_bids', { p_secret: process.env.MM_ADMIN_SECRET }),
@@ -67,11 +73,21 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const h = await headers();
   const origin = `https://${h.get('x-forwarded-host') || h.get('host')}`;
 
+  const tabCount = (t: Tab) => allLeads.filter((l) => tabOf(l) === t).length;
+  const tabHref = (t: Tab) => {
+    const p = new URLSearchParams();
+    if (q) p.set('q', q);
+    if (sp.f) p.set('f', sp.f);
+    if (sp.v) p.set('v', sp.v);
+    if (t !== 'open') p.set('t', t);
+    return `/admin${p.toString() ? `?${p}` : ''}`;
+  };
   const leads = allLeads.filter((l) => {
+    if (tabOf(l) !== tab) return false;
     if (vs.length && !vs.includes(l.variant)) return false;
     if (fs.length && !fs.some((x) =>
       (x === 'complete' && l.status === 'complete') || (x === 'partial' && l.status === 'partial') ||
-      (x === 'offers' && (bidsBy.get(l.id) || []).length > 0) || (x === 'open' && !l.handled) || (x === 'handled' && l.handled))) return false;
+      (x === 'offers' && (bidsBy.get(l.id) || []).length > 0))) return false;
     if (q) {
       const hay = `${l.name} ${l.phone} ${l.city || ''} ${cityOf(l.move_from)} ${cityOf(l.move_to)} ${l.tender_no || ''}`;
       // A phone typed with dashes, spaces or +972 still finds the lead (phones are stored as 05XXXXXXXX).
@@ -89,7 +105,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const pending = movers.filter((m) => m.status === 'pending').length;
   const nComplete = allLeads.filter((l) => l.status === 'complete').length;
   const nOffers = allLeads.filter((l) => (bidsBy.get(l.id) || []).length).length;
-  const nOpen = allLeads.filter((l) => !l.handled).length;
+  const nOpen = tabCount('open');
 
   const stats = (['a', 'wizard', 'form', 'items', 'choice', 'quick'] as const).map((v) => {
     const ls = allLeads.filter((l) => l.variant === v);
@@ -104,16 +120,19 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <StatCard icon={<Inbox size={20} />} n={allLeads.length} label="לידים" />
         <StatCard icon={<CircleCheck size={20} />} n={nComplete} label="השלימו פרטים" />
         <StatCard icon={<Send size={20} />} n={nOffers} label="עם הצעות מחיר" />
-        <StatCard icon={<UserRoundX size={20} />} n={nOpen} label="לא טופלו" />
+        <StatCard icon={<UserRoundX size={20} />} n={nOpen} label="פתוחים" />
       </div>
       <div className="mmx-funnels">
         {stats.filter((x) => x.total).map((x) => <span key={x.v}>משפך {V[x.v]}: <b>{x.total}</b> · {x.rate}% השלמה</span>)}
       </div>
 
       <div className="mmx-bar">
-        <h2>פניות {leads.length !== allLeads.length ? `(${leads.length} מתוך ${allLeads.length})` : ''}</h2>
+        <h2>פניות {leads.length !== tabCount(tab) ? `(${leads.length} מתוך ${tabCount(tab)})` : ''}</h2>
         <LeadsFilter statuses={Object.entries(STATUS).map(([v, label]) => ({ v, label }))} funnels={Object.entries(V).map(([v, label]) => ({ v, label }))} />
       </div>
+      <nav className="mmx-tabs" aria-label="סוג לידים">
+        {TABS.map((x) => <Link key={x.v} href={tabHref(x.v)} className={x.v === tab ? 'on' : ''} aria-current={x.v === tab ? 'page' : undefined} scroll={false}>{x.label} <b>{tabCount(x.v)}</b></Link>)}
+      </nav>
       {sp.sent !== undefined && <p className="adm-flash ok" role="status">{sp.sent === sp.of ? `✅ הליד נשלח ל-${sp.of} מובילים.` : `⚠️ נשלח ל-${sp.sent} מתוך ${sp.of} מובילים. לשאר לא יצא וואטסאפ וגם לא SMS: כדאי לבדוק את לוג Twilio.`}</p>}
       {sp.senderr && <p className="adm-flash warn" role="alert">⚠️ לא נשלח: {SEND_ERR[sp.senderr] || sp.senderr}</p>}
       {leads.length === 0 && <div className="mmx-empty">אין פניות שמתאימות לסינון.</div>}
@@ -132,7 +151,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           const firstName = l.name.split(' ')[0];
           const clientMsg = `היי ${firstName}, ${visible.length === 1 ? 'התקבלה הצעה' : `התקבלו ${visible.length} הצעות`} במכרז ההובלה שלך מס׳ ${ref} (${route}). אפשר לראות ולבחור כאן:\n${clientLink}`;
           return (
-            <details key={l.id} id={`lead-${l.id}`} open={sp.open === l.id || undefined} className={`adm-lead ${l.handled ? 'handled' : ''}`}>
+            <details key={l.id} id={`lead-${l.id}`} open={sp.open === l.id || undefined} className={`adm-lead ${tabOf(l) === 'open' ? '' : tabOf(l)}`}>
               <summary>
                 <span className="adm-ico" aria-hidden><Truck size={20} strokeWidth={1.75} /></span>
                 <span className="adm-route">{route}<small>מכרז #{ref}</small></span>
@@ -146,7 +165,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                   {l.video_skipped && <span className="adm-tag warn">להתקשר לסרטון</span>}
                   {bids.length > 0 && <span className="adm-tag ok">💰 {bids.length} · מ־₪{Math.min(...bids.map((b) => b.price)).toLocaleString('he-IL')}</span>}
                   {l.priority && <span className="adm-tag">{l.priority <= 2 ? '⭐' : l.priority >= 4 ? '₪' : '⚖️'} {PRIO[l.priority]}</span>}
-                  {l.handled && <span className="adm-tag">טופל</span>}
+                  {tabOf(l) === 'irrelevant' && <span className="adm-tag">לא רלוונטי</span>}
+                  {tabOf(l) === 'closed' && <span className="adm-tag ok">נסגר</span>}
                 </span>
                 <ChevronDown size={18} className="adm-chev" aria-hidden />
               </summary>
@@ -263,9 +283,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                 </div>
 
                 <div className="adm-close">
-                  <form action={setHandled.bind(null, l.id, !l.handled)}>
-                    <button className="btn btn-secondary adm-btn" type="submit">{l.handled ? 'סימון כלא טופל' : 'סימון כטופל'}</button>
-                  </form>
+                  <div className="adm-actions" style={{ margin: 0 }}>
+                  {tabOf(l) !== 'open' && <form action={setLeadState.bind(null, l.id, 'open')}><button className="btn btn-secondary adm-btn" type="submit"><RotateCcw size={14} /> החזרה לפתוחים</button></form>}
+                  {tabOf(l) !== 'irrelevant' && <form action={setLeadState.bind(null, l.id, 'irrelevant')}><button className="btn btn-secondary adm-btn" type="submit"><Ban size={14} /> לא רלוונטי</button></form>}
+                  {tabOf(l) !== 'closed' && <form action={setLeadState.bind(null, l.id, 'closed')}><button className="btn btn-secondary adm-btn" type="submit"><CircleCheck size={14} /> נסגר</button></form>}
+                  <form action={eraseLead.bind(null, l.id)}><ConfirmButton className="btn btn-secondary adm-btn adm-erase" question={`למחוק את הליד של ${l.name} (מכרז ${ref})?\nהוא ייעלם ממסך הניהול.`}><Trash2 size={14} /> מחיקת הליד</ConfirmButton></form>
+                  </div>
                   <CloseCard />
                 </div>
               </div>

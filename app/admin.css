@@ -49,7 +49,14 @@
 /* lead rows (restyle of .adm-lead) */
 .mmx .adm-list { gap: 10px; }
 .mmx .adm-lead { background: #fff; border: 1px solid var(--mmx-line); border-radius: 18px; overflow: hidden; }
-.mmx .adm-lead.handled { opacity: .62; }
+.mmx .adm-lead.closed { opacity: .75; }
+.mmx .adm-lead.irrelevant { opacity: .45; filter: grayscale(1); }
+.mmx .adm-lead.irrelevant[open], .mmx .adm-lead.closed[open] { opacity: 1; filter: none; }
+.mmx-tabs { display: flex; gap: 6px; margin: 4px 0 14px; border-bottom: 1px solid var(--mmx-line); flex-wrap: wrap; }
+.mmx-tabs a { padding: 10px 14px; font-weight: 700; color: inherit; text-decoration: none; opacity: .65; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.mmx-tabs a b { font-weight: 600; font-size: 13px; background: var(--mmx-soft2); border-radius: 99px; padding: 1px 8px; margin-inline-start: 4px; }
+.mmx-tabs a.on { opacity: 1; border-bottom-color: currentColor; }
+.mmx .adm-erase { color: #b42318; }
 .mmx .adm-lead > summary { grid-template-columns: 44px minmax(150px, 1.2fr) minmax(140px, 1fr) 110px auto 22px; padding: 14px 16px; gap: 14px; }
 .mmx .adm-lead > summary:hover { background: var(--mmx-soft2); }
 .mmx .adm-lead[open] > summary { background: var(--mmx-soft2); border-bottom: 1px solid var(--mmx-line); }

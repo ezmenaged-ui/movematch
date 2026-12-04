@@ -58,6 +58,7 @@ export function LeadsFilter({ statuses, funnels }: { statuses: Opt[]; funnels: O
       if (q.trim()) next.set('q', q.trim());
       if (f.length) next.set('f', f.join(','));
       if (v.length) next.set('v', v.join(','));
+      if (sp.get('t')) next.set('t', sp.get('t')!); // keep the open / not relevant / closed tab
       start(() => router.replace(`${path}${next.toString() ? `?${next}` : ''}`, { scroll: false }));
     }, q === (sp.get('q') || '') ? 0 : 300);
     return () => clearTimeout(t);
