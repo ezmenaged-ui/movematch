@@ -37,7 +37,7 @@ export async function TenderView({ code, locale }: { code: string; locale: Local
   return (
     <TenderShell tenderNo={t.tender_no} locale={locale} hero={
       <>
-        {t.closes_at
+        {t.closes_at && t.variant !== 'concierge' /* H: we collect the prices, no clock for the client */
           ? <Countdown closesAt={t.closes_at} serverNow={t.now} />
           : <span className="tp-pill">{t.variant === 'a' ? d.callback : t.variant === 'concierge' ? d.concierge : d.opensAfter}</span>}
         <h1>{d.title(t.name || '')}</h1>
