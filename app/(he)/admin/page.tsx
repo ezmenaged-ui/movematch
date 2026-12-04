@@ -8,7 +8,7 @@ import { ItemsTable } from '@/components/ItemsTable';
 import { LeadsFilter } from '@/components/LeadsFilter';
 import { craneText, elevatorText, parkingText, roomsText, whenText } from '@/lib/validate';
 import { CloseCard, CopyButton } from '@/components/CopyButton';
-import { eraseLead, sendLeadToMovers, setBidHidden, setLeadState } from './actions';
+import { addBidForMover, eraseLead, notifyClientOffers, sendLeadToMovers, setBidHidden, setLeadState } from './actions';
 import { AdminVideoUpload, ConfirmButton, ConfirmSend } from '@/components/AdminLeadTools';
 import { autoSentToArea, recipientsFrom, type ActiveMover, type MoverAreaRow } from '@/lib/automations';
 import { isTestLead } from '@/lib/qa';
@@ -22,6 +22,11 @@ type Lead = LeadRow & { client_token: string; movers_pinged_at: string | null; m
 const SEND_ERR: Record<string, string> = { already: 'הליד כבר נשלח למובילים.', test: 'ליד בדיקה (QA): לא נשלח למובילים.', no_movers: 'אין מובילים פעילים.', not_found: 'הליד לא נמצא.' };
 const PRIO: Record<number, string> = { 1: 'שירות פרימיום', 2: 'בעיקר שירות', 3: 'איזון', 4: 'בעיקר מחיר', 5: 'המחיר הנמוך' };
 
+const BID_ERR: Record<string, string> = { input: 'חסר מוביל או מחיר (100 עד 200,000 ₪)', closed: 'המכרז נסגר (עברו 12 שעות מהשליחה למובילים)', db: 'שגיאה בשמירה, נסו שוב' };
+const NOTIFY_MSG: Record<string, string> = {
+  wa: '✅ נשלחה ללקוח הודעת וואטסאפ עם ההצעות.', sms: '✅ נשלח ללקוח SMS עם ההצעות.', none: '⚠️ לא נשלח: אין הצעות מוצגות.',
+  qa: 'ליד מסביבת הבדיקות: לא נשלח דבר.', optout: '⚠️ לא נשלח: הלקוח ביקש הסרה.', failed: '⚠️ השליחה נכשלה. כדאי לבדוק את לוג Twilio.',
+};
 const V: Record<string, string> = { a: 'A · חזרה', wizard: 'B · פריטים', form: 'C · טופס', items: 'D · פריטים+סרטון', choice: 'E · סרטון או פריטים', chat: 'F · וואטסאפ', quick: 'G · מהיר', concierge: 'H · בודקים בשבילך' };
 const fmt = (d: string) => new Date(d).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' });
 const dShort = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
@@ -55,7 +60,7 @@ const TABS = [{ v: 'open', label: 'פתוחים' }, { v: 'irrelevant', label: '�
 type Tab = (typeof TABS)[number]['v'];
 const tabOf = (l: { admin_state?: string | null }): Tab => (l.admin_state === 'irrelevant' || l.admin_state === 'closed' ? l.admin_state : 'open');
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string; f?: string; v?: string; t?: string; open?: string; sent?: string; of?: string; senderr?: string }> }) {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string; f?: string; v?: string; t?: string; open?: string; sent?: string; of?: string; senderr?: string; bidok?: string; biderr?: string; notified?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q || '').trim();
   const fs = (sp.f || '').split(',').filter((x) => STATUS[x]);
@@ -102,6 +107,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   ]);
   const movers = (moverData || []) as (ActiveMover & { status: string })[];
   const areaRows = (areaData || []) as MoverAreaRow[];
+  // Who the operator can log a price for: every mover that signed up and was approved (active first), not prospects or pending.
+  const bidMovers = movers.filter((m) => m.token && m.status !== 'pending' && m.status !== 'prospect')
+    .sort((a, b) => Number(!!b.active) - Number(!!a.active) || (a.company_name || a.name).localeCompare(b.company_name || b.name, 'he'));
   const pending = movers.filter((m) => m.status === 'pending').length;
   const nComplete = allLeads.filter((l) => l.status === 'complete').length;
   const nOffers = allLeads.filter((l) => (bidsBy.get(l.id) || []).length).length;
@@ -135,6 +143,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </nav>
       {sp.sent !== undefined && <p className="adm-flash ok" role="status">{sp.sent === sp.of ? `✅ הליד נשלח ל-${sp.of} מובילים.` : `⚠️ נשלח ל-${sp.sent} מתוך ${sp.of} מובילים. לשאר לא יצא וואטסאפ וגם לא SMS: כדאי לבדוק את לוג Twilio.`}</p>}
       {sp.senderr && <p className="adm-flash warn" role="alert">⚠️ לא נשלח: {SEND_ERR[sp.senderr] || sp.senderr}</p>}
+      {sp.bidok && <p className="adm-flash ok" role="status">✅ ההצעה נשמרה ומופיעה בדף המכרז של הלקוח. לא נשלחה הודעה לאף אחד.</p>}
+      {sp.biderr && <p className="adm-flash warn" role="alert">⚠️ ההצעה לא נשמרה: {BID_ERR[sp.biderr] || sp.biderr}</p>}
+      {sp.notified && <p className={`adm-flash ${sp.notified === 'wa' || sp.notified === 'sms' ? 'ok' : 'warn'}`} role="status">{NOTIFY_MSG[sp.notified] || sp.notified}</p>}
       {leads.length === 0 && <div className="mmx-empty">אין פניות שמתאימות לסינון.</div>}
 
       <div className="adm-list">
@@ -246,7 +257,24 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
                 <div className="adm-box">
                   <h4>2. הצעות שהתקבלו ({bids.length})</h4>
-                  {bids.length === 0 ? <span className="muted">עוד אין הצעות.</span> : (
+                  {bids.length === 0 && <span className="muted">עוד אין הצעות.</span>}
+                  {/* The operator logs a price on behalf of a mover (funnel H). Nothing is sent; the client sees it on the tender page. */}
+                  <form action={addBidForMover} className="adm-addbid">
+                    <input type="hidden" name="id" value={l.id} />
+                    <input type="hidden" name="share" value={l.share_token} />
+                    <input type="hidden" name="q" value={q} />
+                    <select name="mover" required defaultValue="" aria-label="מוביל">
+                      <option value="" disabled>מוביל…</option>
+                      {bidMovers.map((m) => <option key={m.id} value={m.token}>{m.company_name || m.name}{m.active ? '' : ' (לא פעיל)'}</option>)}
+                    </select>
+                    <input name="price" inputMode="numeric" required placeholder="מחיר ₪ (כולל מע״מ)" aria-label="מחיר" />
+                    <input name="date" type="date" aria-label="תאריך פנוי" />
+                    <label className="small"><input type="checkbox" name="flexible" /> תאריך גמיש</label>
+                    <input name="note" placeholder="הערה ללקוח (לא חובה)" aria-label="הערה" />
+                    <button type="submit" className="btn btn-secondary adm-btn">הוספת הצעה בשם המוביל</button>
+                  </form>
+                  <p className="small muted" style={{ margin: '4px 0 8px' }}>{l.variant === 'concierge' ? 'משפך H: הלקוח רואה את המחיר בלי שם ולוגו המוביל.' : 'הלקוח רואה את ההצעה עם שם המוביל ופרטי הקשר שלו.'} מחיר חדש מאותו מוביל מחליף את הקודם. לא נשלחת הודעה.</p>
+                  {bids.length === 0 ? null : (
                     <div className="adm-bids">
                       {bids.map((b) => {
                         const offerTxt = `הצעה להובלה שלך (${route}): ₪${b.price.toLocaleString('he-IL')}${b.available_flexible ? ', תאריך גמיש' : b.available_date ? `, פנוי ב־${dShort(b.available_date)}` : ''}${b.note ? `. ${b.note}` : ''}`;
@@ -280,6 +308,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                     <CopyButton text={clientMsg} label="העתקת הודעה ללקוח" />
                     <a className="btn btn-primary adm-btn" href={wa(l.phone, clientMsg)} target="_blank" rel="noreferrer"><MessageCircle size={14} /> שליחה ללקוח בוואטסאפ</a>
                   </div>
+                  {l.variant === 'concierge' && visible.length > 0 && (
+                    <form action={notifyClientOffers} className="adm-send">
+                      <input type="hidden" name="id" value={l.id} />
+                      <input type="hidden" name="q" value={q} />
+                      <p className="small muted" style={{ margin: '8px 0 6px' }}>הודעה אחת ללקוח מהמספר העסקי: &quot;התקבלה הצעת מחיר&quot; עם המחיר הנמוך ({`₪${Math.min(...visible.map((b) => b.price)).toLocaleString('he-IL')}`}) וקישור לכל ההצעות. SMS אם הוואטסאפ לא עובר. כדאי ללחוץ פעם אחת, אחרי שכל המחירים בפנים.</p>
+                      <ConfirmSend label="שליחת ההצעות ללקוח" question={`לשלוח ל${l.name} הודעה שההצעות מוכנות (${visible.length} הצעות)?`} />
+                    </form>
+                  )}
                 </div>
 
                 <div className="adm-close">

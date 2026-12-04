@@ -225,3 +225,28 @@ export async function adminSendToMovers(id: string): Promise<ManualSend> {
   }));
   return { ok: true, sent: results.filter(Boolean).length, total: movers.length, scope };
 }
+
+/**
+ * Funnel H: the operator has logged the prices (/admin → addBidForMover) and tells the client once: WhatsApp template
+ * client_first_offer_v2 with the best price and the tender page, or an SMS. Returns 'wa' | 'sms' | a reason it was not sent.
+ */
+export async function notifyOffersReady(id: string): Promise<'wa' | 'sms' | 'none' | 'qa' | 'optout' | 'failed'> {
+  const { data } = await db().rpc('mm_admin_lead', { p_secret: secret(), p_id: id });
+  const l = data as (LeadRow & { client_token: string }) | null;
+  if (!l?.client_token || !l.client_code) return 'failed';
+  if (isQaEntry(l)) return 'qa';
+  const { data: od } = await db().rpc('mm_client_offers', { p_token: l.client_token });
+  const offers = ((od as ClientOffers | null)?.offers || []);
+  if (!offers.length) return 'none';
+  const { data: optedOut } = await db().rpc('mm_wa_opted_out', { p_secret: secret(), p_phone: l.phone });
+  if (optedOut) return 'optout';
+  const best = Math.min(...offers.map((o) => o.price));
+  const name = firstName(l.name);
+  if (!isTestLead(l) && hasTemplate('client_first_offer_v2')
+    && await trySendWhatsApp('client-offers-ready', l.phone, 'client_first_offer_v2', [name, routeOf(l), nis(best), l.client_code])) return 'wa';
+  const sms = [
+    `היי ${name}, הצעות המחיר להובלה שלך מוכנות: ${offers.length === 1 ? 'הצעה אחת' : `${offers.length} הצעות`}, החל מ-₪${nis(best)}.`,
+    'לצפייה בכל ההצעות:', `${siteUrl()}/t/${l.client_code}`, 'צוות MoveMatch',
+  ].join('\n');
+  return (await trySendSms('client-offers-ready', l.phone, sms)) ? 'sms' : 'failed';
+}

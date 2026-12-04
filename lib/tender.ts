@@ -10,6 +10,8 @@ export type TenderOffer = {
   google_url: string | null; google_rating: number | null; google_reviews: number | null;
   midrag_url: string | null; midrag_rating: number | null; midrag_reviews: number | null;
   facebook_url: string | null; facebook_recommend: number | null; facebook_reviews: number | null;
+  /** Funnel H: the mover's identity is withheld (name, logo, contact, rating links); `verified` keeps the "approved mover" mark. */
+  masked?: boolean; verified?: boolean;
 };
 export type Tender = {
   id: string; tender_no: number; created_at: string; status: 'partial' | 'complete'; variant: 'a' | 'wizard' | 'form' | 'items' | 'choice' | 'chat' | 'quick' | 'concierge';
@@ -30,8 +32,17 @@ export async function getTender(code: string): Promise<Tender | null> {
   if (!CODE.test(code)) return null;
   const { data, error } = await db().rpc('mm_client_tender', { p_code: code });
   if (error || !data) return null;
-  return data as Tender;
+  const t = data as Tender;
+  // Funnel H (concierge): MoveMatch collects the prices, so the client sees each price but not who gave it (owner, 4 Dec 2026).
+  // Stripped here, on the server, so the mover's name, logo, phone and rating links never reach the browser.
+  if (t.variant === 'concierge') t.offers = t.offers.map(maskOffer);
+  return t;
 }
+
+export const maskOffer = (o: TenderOffer): TenderOffer => ({
+  ...o, company: '', contact: '', phone: '', mover_id: null, has_logo: false,
+  google_url: null, midrag_url: null, facebook_url: null, masked: true, verified: !!o.mover_id,
+});
 
 /** The city of an address (saved in Hebrew); in English on the English pages. */
 export const cityOf = (a: Record<string, unknown> | null, fb?: string | null, locale: Locale = 'he') => {

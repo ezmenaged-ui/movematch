@@ -651,3 +651,8 @@ a.mv-rating:hover .mv-src { text-decoration: underline; }
 .area-pick.invalid .check-row { border-color: var(--color-error); }
 .wiz-card h1.phone-add-h { font-size: 40px; line-height: 1.08; margin: 0 0 26px; }
 @media (max-width: 760px) { .wiz-card h1.phone-add-h { font-size: 30px; } }
+/* /admin: log a price on behalf of a mover (funnel H). */
+.adm-addbid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 0; }
+.adm-addbid select, .adm-addbid input:not([type=checkbox]) { min-height: 38px; padding: 6px 10px; border: 1px solid var(--line, #d9d9d9); border-radius: 8px; font: inherit; background: #fff; }
+.adm-addbid input[name=price] { width: 150px; }
+.adm-addbid input[name=note] { flex: 1 1 200px; }

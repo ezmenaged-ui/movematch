@@ -1,5 +1,6 @@
 import { ArrowLeft, CalendarDays, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
-import { MoverLogo } from './MoverLogo';
+import { HiddenLogo, HiddenName, MoverLogo } from './MoverLogo';
+import { LEGAL } from '@/lib/legal';
 import { MoverRatings } from './MoverRatings';
 import { cityOf, nis, offerDate, offerName, phoneDisplay, Tender, TenderOffer, waLink } from '@/lib/tender';
 import { whenText } from '@/lib/validate';
@@ -17,10 +18,10 @@ export function OfferQuote({ t: tn, o, n, best, compact = false, locale = 'he' }
   return (
     <article className={`tp-quote ${best ? 'best' : ''}`} id={`offer-${n}`}>
       <header className="tp-q-head">
-        <MoverLogo id={o.mover_id} hasLogo={o.has_logo} name={name} size={compact ? 56 : 72} />
+        {o.masked ? <HiddenLogo size={compact ? 56 : 72} /> : <MoverLogo id={o.mover_id} hasLogo={o.has_logo} name={name} size={compact ? 56 : 72} />}
         <div className="tp-q-mover">
-          <h2>{name}</h2>
-          {o.mover_id ? <span className="tp-q-ok"><ShieldCheck size={15} strokeWidth={2} /> {q.approved}</span> : <span className="tp-q-sub">{q.participant}</span>}
+          <h2>{o.masked ? <HiddenName label={q.hiddenName} aria={q.hiddenAria(n)} /> : name}</h2>
+          {o.mover_id || o.verified ? <span className="tp-q-ok"><ShieldCheck size={15} strokeWidth={2} /> {q.approved}</span> : <span className="tp-q-sub">{q.participant}</span>}
           <MoverRatings o={o} locale={locale} />
         </div>
         <dl className="tp-q-meta">
@@ -44,15 +45,28 @@ export function OfferQuote({ t: tn, o, n, best, compact = false, locale = 'he' }
         <div className="tp-q-date"><CalendarDays size={18} strokeWidth={1.75} /> {offerDate(o, locale)}</div>
       </div>
       {o.note && <div className="tp-q-note"><b>{q.notes}</b><p>{o.note}</p></div>}
-      <div className="tp-q-contact">
-        <div><span>{q.contact}</span><b>{o.contact || name}</b></div>
-        <div><span>{q.phone}</span><a href={`tel:${o.phone}`} dir="ltr">{phoneDisplay(o.phone)}</a></div>
-      </div>
-      <div className="tp-q-actions">
-        <a className="lp-btn" href={waLink(o.phone, toMover)} target="_blank" rel="noreferrer"><MessageCircle size={20} strokeWidth={2} /> {q.whatsapp}</a>
-        <a className="tp-btn2" href={`tel:${o.phone}`}><Phone size={18} strokeWidth={2} /> {q.call}</a>
-      </div>
-      {!compact && <p className="tp-q-terms">{q.terms}</p>}
+      {o.masked ? (
+        <>
+          {/* Funnel H: the client chooses through MoveMatch (the business WhatsApp, answered from /admin/inbox). */}
+          <div className="tp-q-pick"><b>{q.pickTitle}</b><p>{q.pickBody}</p></div>
+          <div className="tp-q-actions">
+            <a className="lp-btn" href={`https://wa.me/${LEGAL.whatsapp}?text=${encodeURIComponent(q.pickText(quoteNo, nis(o.price)))}`} target="_blank" rel="noreferrer"><MessageCircle size={20} strokeWidth={2} /> {q.pickBtn}</a>
+          </div>
+          {!compact && <p className="tp-q-terms">{q.termsMasked}</p>}
+        </>
+      ) : (
+        <>
+          <div className="tp-q-contact">
+            <div><span>{q.contact}</span><b>{o.contact || name}</b></div>
+            <div><span>{q.phone}</span><a href={`tel:${o.phone}`} dir="ltr">{phoneDisplay(o.phone)}</a></div>
+          </div>
+          <div className="tp-q-actions">
+            <a className="lp-btn" href={waLink(o.phone, toMover)} target="_blank" rel="noreferrer"><MessageCircle size={20} strokeWidth={2} /> {q.whatsapp}</a>
+            <a className="tp-btn2" href={`tel:${o.phone}`}><Phone size={18} strokeWidth={2} /> {q.call}</a>
+          </div>
+          {!compact && <p className="tp-q-terms">{q.terms}</p>}
+        </>
+      )}
     </article>
   );
 }

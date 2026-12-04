@@ -17,6 +17,14 @@ export function tenderOpenedSms(l: LeadRow) {
       'The MoveMatch team',
     ].join('\n');
   }
+  if (l.variant === 'concierge') { // funnel H: we collect the offers for them
+    return [
+      `היי ${first}, קיבלנו את הפרטים שלך (בקשה מס׳ ${l.tender_no}) ואנחנו כבר עובדים על הצעות מחיר בשבילך.`,
+      'כשיהיו הצעות, הן יופיעו כאן ונעדכן אותך:',
+      `${siteUrl()}/t/${l.client_code}`,
+      'צוות MoveMatch',
+    ].join('\n');
+  }
   return [
     `היי ${first}, מכרז הובלה מס׳ ${l.tender_no} נפתח בהצלחה.`,
     'בדף המכרז שלך אפשר לראות את הצעות המחיר מהמובילים בזמן אמת ולבחור את המוביל שלך:',

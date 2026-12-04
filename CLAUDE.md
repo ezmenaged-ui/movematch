@@ -53,8 +53,11 @@ These rules exist so that never happens again.
 
 ## Funnel H (concierge, /h)
 
-- H's leads go to the operator only (SMS + email when name and phone are saved). Never add mover alerts or client messages
-  to H without the owner asking: the page says one person from MoveMatch handles everything and gets the prices. See PAGES.md row 12.
+- When name and phone are saved: the operator gets an SMS + email, and the client the usual "request received" message
+  (`client_tender_opened_v2` WhatsApp, SMS backup with H's own text in `lib/clientSms.ts`) with their tender page `/t/<code>`.
+  No mover is alerted automatically (owner, 4 Dec 2026): the operator calls the client, then sends the lead to movers from
+  `/admin`, or collects prices himself and logs them in `/admin` ("הוספת הצעה בשם המוביל"), then sends one "prices ready" message.
+  On H's tender pages the mover's name, logo, contact and rating links are never sent to the browser (`maskOffer`). Keep it that way. See PAGES.md row 12.
 
 ## English site (/en)
 

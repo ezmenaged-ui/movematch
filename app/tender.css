@@ -209,3 +209,13 @@
 .tz-bubble b { display: block; font-size: 18px; color: var(--lp-navy); margin-bottom: 4px; }
 .tz-bubble p { margin: 0; color: var(--lp-muted); line-height: 1.6; }
 .tp-resume.tp-video { background: #eef6ff; border-color: #bcd7f5; }
+
+/* Funnel H: offers collected by MoveMatch. The mover's name and logo are stand-ins, blurred (the real ones are not in the page). */
+.mv-logo.mv-hidden { display: inline-grid; place-items: center; flex: none; border-radius: 14px; color: #fff;
+  background: linear-gradient(135deg, #8fb3dd, #3d6fae); filter: blur(3px); }
+.mv-hidden-name { display: inline-grid; gap: 2px; }
+.mv-blur { filter: blur(6px); user-select: none; pointer-events: none; }
+.mv-hidden-name small { font-size: 12px; font-weight: 500; color: var(--color-neutral-600, #6b7280); }
+.tp-q-pick { background: #f3f7fb; border: 1px solid #d9e5f2; border-radius: 12px; padding: 12px 14px; }
+.tp-q-pick b { display: block; margin-bottom: 4px; }
+.tp-q-pick p { margin: 0; color: var(--color-neutral-700, #4b5563); font-size: 15px; }

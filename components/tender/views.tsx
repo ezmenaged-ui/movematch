@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, Layers, ShieldCheck, Video } from 'lucide-react';
 import { AutoRefresh } from '@/components/AutoRefresh';
 import { Countdown } from '@/components/Countdown';
-import { MoverLogo } from '@/components/MoverLogo';
+import { HiddenLogo, HiddenName, MoverLogo } from '@/components/MoverLogo';
 import { WalkingMover } from '@/components/WalkingMover';
 import { MoverRatings } from '@/components/MoverRatings';
 import { TenderShell } from '@/components/TenderShell';
@@ -39,7 +39,7 @@ export async function TenderView({ code, locale }: { code: string; locale: Local
       <>
         {t.closes_at
           ? <Countdown closesAt={t.closes_at} serverNow={t.now} />
-          : <span className="tp-pill">{t.variant === 'a' ? d.callback : d.opensAfter}</span>}
+          : <span className="tp-pill">{t.variant === 'a' ? d.callback : t.variant === 'concierge' ? d.concierge : d.opensAfter}</span>}
         <h1>{d.title(t.name || '')}</h1>
         <div className="tz-chips">
           <span><b>{from || '—'}</b> <ArrowLeft size={16} aria-label={d.to} /> <b>{to || '—'}</b></span>
@@ -90,9 +90,9 @@ export async function TenderView({ code, locale }: { code: string; locale: Local
               <li key={o.id}>
                 <Link href={L(`/t/${code}/${o.n}`)} className={`tp-offer ${o.price === best && offers.length > 1 ? 'best' : ''}`}>
                   {o.price === best && offers.length > 1 && <span className="tp-best">{d.best}</span>}
-                  <MoverLogo id={o.mover_id} hasLogo={o.has_logo} name={offerName(o, o.n, locale)} size={60} />
+                  {o.masked ? <HiddenLogo size={60} /> : <MoverLogo id={o.mover_id} hasLogo={o.has_logo} name={offerName(o, o.n, locale)} size={60} />}
                   <div className="tp-offer-main">
-                    <div className="tp-offer-name">{offerName(o, o.n, locale)}{o.mover_id && <ShieldCheck size={17} strokeWidth={2} className="tp-ok" aria-label={d.approved} />}</div>
+                    <div className="tp-offer-name">{o.masked ? <HiddenName label={dict(locale).quote.hiddenName} aria={dict(locale).quote.hiddenAria(o.n)} /> : offerName(o, o.n, locale)}{(o.mover_id || o.verified) && <ShieldCheck size={17} strokeWidth={2} className="tp-ok" aria-label={d.approved} />}</div>
                     <MoverRatings o={o} compact locale={locale} />
                     <div className="tp-offer-meta">{offerDate(o, locale)}</div>
                   </div>
@@ -137,7 +137,7 @@ export async function OfferView({ code, n: nStr, locale }: { code: string; n: st
       {t.offers.length > 1 && (
         <nav className="tp-others" aria-label={d.others}>
           <span>{d.othersLabel}</span>
-          {t.offers.map((x, i) => i + 1 !== n && <Link key={x.id} href={L(`/t/${code}/${i + 1}`)}>{offerName(x, i + 1, locale)} · {nis(x.price)}</Link>)}
+          {t.offers.map((x, i) => i + 1 !== n && <Link key={x.id} href={L(`/t/${code}/${i + 1}`)}>{x.masked ? d.mover(i + 1) : offerName(x, i + 1, locale)} · {nis(x.price)}</Link>)}
         </nav>
       )}
       {op && <p className="tp-help">{d.question} <a href={`https://wa.me/${op}?text=${encodeURIComponent(d.askText(t.tender_no))}`} target="_blank" rel="noreferrer">{d.askUs}</a></p>}

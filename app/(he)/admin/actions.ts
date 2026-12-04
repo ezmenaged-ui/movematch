@@ -256,3 +256,43 @@ export async function attachInboxVideo(form: FormData) {
   revalidatePath('/admin/inbox');
   done(ok ? `vok=1&lead=${lead}` : 'verr=fail');
 }
+
+/**
+ * /admin: the operator logs a price on behalf of a mover (funnel H: we collect the prices by phone). Same row as a mover's own
+ * offer (mm_submit_bid, one per mover per lead: a second price from the same mover replaces the first). Nothing is sent to anyone;
+ * the client is told with "שליחת ההצעות ללקוח" (notifyClientOffers).
+ */
+export async function addBidForMover(form: FormData) {
+  const id = String(form.get('id') || ''), share = String(form.get('share') || '');
+  const q = String(form.get('q') || '').slice(0, 60);
+  const mover = String(form.get('mover') || '');
+  const price = Math.round(Number(String(form.get('price') || '').replace(/[^\d.]/g, '')));
+  const date = String(form.get('date') || '');
+  if (!UUID.test(id) || !UUID.test(share)) redirect('/admin');
+  if (!UUID.test(mover) || !(price >= 100 && price <= 200000)) redirect(back(q, `open=${id}&biderr=input`, id));
+  const { error } = await db().rpc('mm_submit_bid', {
+    p_token: share,
+    p: {
+      mover_token: mover, price,
+      available_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '',
+      available_flexible: form.get('flexible') === 'on',
+      note: String(form.get('note') || '').slice(0, 1000),
+    },
+  });
+  if (error) console.error('[addBidForMover]', error.message);
+  revalidatePath('/admin');
+  redirect(back(q, `open=${id}&${error ? `biderr=${/closed/.test(error.message) ? 'closed' : 'db'}` : 'bidok=1'}`, id));
+}
+
+/**
+ * /admin: tell the client their prices are ready, once, by hand (funnel H). WhatsApp Utility template client_first_offer_v2
+ * (best price + their tender page), SMS if WhatsApp is refused or not set up. Test leads: SMS only. /qa leads: nothing.
+ */
+export async function notifyClientOffers(form: FormData) {
+  const id = String(form.get('id') || '');
+  const q = String(form.get('q') || '').slice(0, 60);
+  if (!UUID.test(id)) redirect('/admin');
+  const { notifyOffersReady } = await import('@/lib/automations');
+  const r = await notifyOffersReady(id);
+  redirect(back(q, `open=${id}&notified=${r}`, id));
+}
