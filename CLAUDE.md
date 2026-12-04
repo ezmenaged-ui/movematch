@@ -54,7 +54,7 @@ These rules exist so that never happens again.
 ## Funnel H (concierge, /h)
 
 - H's leads go to the operator only (SMS + email when name and phone are saved). Never add mover alerts or client messages
-  to H without the owner asking: the page promises "only we call you; movers do not call you". See PAGES.md row 12.
+  to H without the owner asking: the page says one person from MoveMatch handles everything and gets the prices. See PAGES.md row 12.
 
 ## English site (/en)
 

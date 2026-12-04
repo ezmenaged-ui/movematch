@@ -33,7 +33,7 @@ export function leadText(event: LeadEvent, l: LeadRow, siteUrl: string) {
     : event === 'complete' ? '✅ ליד הושלם' : '🎥 סרטון הועלה';
   const lines = [
     l.entry === 'qa' ? '🧪 סביבת בדיקות (/qa): לא נשלח דבר ללקוח או למובילים' : '',
-    l.variant === 'concierge' && l.entry !== 'qa' ? '📞 משפך H: הלקוח מחכה לשיחה מנציג MoveMatch (הובטח לו שמובילים לא יתקשרו אליו). לא נשלח למובילים.' : '',
+    l.variant === 'concierge' && l.entry !== 'qa' ? '📞 משפך H: הלקוח מחכה לשיחה מנציג MoveMatch (נציג אחד מטעמנו מטפל בו). לא נשלח למובילים.' : '',
     l.variant === 'concierge' ? '' : l.entry === 'home' ? (l.variant === 'chat' ? '💬 משפך F (צ׳אט וואטסאפ) בבדיקה: לא נשלח למובילים. ליד אמיתי? להעביר ידנית מ-/admin' : '🏠 דף הבית (סביבת בדיקות): לא נשלח למובילים. ליד אמיתי? להעביר ידנית מ-/admin') : '',
     `${head} — MoveMatch${l.tender_no ? ` · מכרז ${l.tender_no}` : ''}`,
     `שם: ${l.name}`,
