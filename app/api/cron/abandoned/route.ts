@@ -8,7 +8,7 @@ import { tenderRef } from '@/lib/publicLead';
  * Called every 5 minutes by the database scheduler (pg_cron → pg_net, see migration 011).
  * Emails the operator once per lead that filled the first page but didn't finish within 15 minutes.
  */
-const FUNNEL: Record<string, string> = { wizard: 'B', form: 'C', items: 'D', choice: 'E', chat: 'F (וואטסאפ)', quick: 'G (מהיר)' };
+const FUNNEL: Record<string, string> = { wizard: 'B', form: 'C', items: 'D', choice: 'E', chat: 'F (וואטסאפ)', quick: 'G (מהיר)', concierge: 'H (אנחנו בודקים בשבילך)' };
 const STEP: Record<string, string[]> = {
   wizard: ['', 'פרטים (עמוד ראשון)', 'מאיפה', 'לאן', 'מתי', 'פריטים'],
   choice: ['', 'פרטים (עמוד ראשון)', 'מאיפה', 'לאן', 'מתי', 'סרטון או פריטים'],
@@ -17,6 +17,7 @@ const STEP: Record<string, string[]> = {
   chat: ['', 'מאיפה', 'לאן', 'מתי', 'סרטון', 'שם'],
   // G: the lead is created and completed on the details step (4); it stays there only if completing it failed.
   quick: ['', 'מאיפה', 'לאן', 'חדרים', 'פרטים'],
+  concierge: ['', 'מאיפה', 'לאן', 'חדרים', 'פרטים'],
 };
 const fmt = (d: string) => new Date(d).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' });
 

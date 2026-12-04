@@ -22,7 +22,8 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
   if (error || !data) return NextResponse.json({ error: 'not found' }, { status: 404 });
   const row = data as LeadRow;
 
-  if (p.status === 'complete') after(() => onLeadComplete(row, { pingMovers: row.variant !== 'a' }));
+  // Funnel H (concierge): the operator was alerted (SMS + email) when the lead was created with name and phone; it never goes to movers.
+  if (p.status === 'complete' && row.variant !== 'concierge') after(() => onLeadComplete(row, { pingMovers: row.variant !== 'a' }));
   else if (p.add_video && row.status === 'complete') after(() => notifyLead('video', row));
   // Completing the request: the backend decides whether it is a qualified lead (lib/qualify.ts) and reports it once
   // (new_qualified is true only the first time), so the page fires qualify_lead only on the backend's word.

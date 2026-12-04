@@ -5,7 +5,7 @@ Page map: `PAGES.md`. Database changes: `supabase/migrations/`.
 
 ## QA rules (mandatory: read before any test that creates leads, offers or messages)
 
-On 12 Nov 2026 a QA run of all 8 funnels (there are now 11) on production sent **40 WhatsApp templates in 52 seconds** from a brand-new sender:
+On 12 Nov 2026 a QA run of all 8 funnels (there are now 12) on production sent **40 WhatsApp templates in 52 seconds** from a brand-new sender:
 23 to one person, 6 to a number with no WhatsApp, and Marketing-category templates to people who had never written to the number.
 Meta **disabled the WhatsApp Business account** (998316793318931, sender +972533891029) for "breach of Terms of Acceptable Use".
 These rules exist so that never happens again.
@@ -51,6 +51,11 @@ These rules exist so that never happens again.
   owner's phone, one chat at a time.
 - Every WhatsApp alert has an SMS backup (immediate on refusal, or via `/api/twilio/status` when Meta reports undelivered).
 
+## Funnel H (concierge, /h)
+
+- H's leads go to the operator only (SMS + email when name and phone are saved). Never add mover alerts or client messages
+  to H without the owner asking: the page promises "only we call you; movers do not call you". See PAGES.md row 12.
+
 ## English site (/en)
 
 - Hebrew pages live in `app/(he)/`, English in `app/(en)/en/`; each group has its own root layout (`components/RootShell.tsx`), so `<html lang dir>` is right.
@@ -63,7 +68,7 @@ These rules exist so that never happens again.
 
 `lib/client.ts` → `trackStep` sends one `funnel_step` event per step reached, with `funnel`, `theme`, `variant_id`,
 `step_number` and `step_name` (numbered, e.g. `3_to`). Steps: A `0_landing → 1_contact`; B `… 2_from 3_to 4_when 5_items 6_done` (before 13 Nov 2026: `5_video`);
-C `… 2_details 3_done`; F (WhatsApp chat, sent from the server, `lib/gaServer.ts`) `1_start 2_to 3_when 4_video 5_name 6_done` with `ad_group`; D `… 2_from 3_to 4_when 5_video 6_items 7_done` (before 17 Nov 2026: `5_items 6_video`); E `… 2_from 3_to 4_when 5_info 6_done` (`6_done` carries `info_choice`: `video` or `items`; the choice itself also fires `info_choice`). G (name and phone last) `0_landing 1_from 2_to 3_rooms 4_contact 5_done` (before 30 Nov 2026 evening: `1_route 2_when 3_video`); its `generate_lead`, `lead_complete` and `lead_details_complete` all fire on step 4. Conversions: `generate_lead` and
+C `… 2_details 3_done`; F (WhatsApp chat, sent from the server, `lib/gaServer.ts`) `1_start 2_to 3_when 4_video 5_name 6_done` with `ad_group`; D `… 2_from 3_to 4_when 5_video 6_items 7_done` (before 17 Nov 2026: `5_items 6_video`); E `… 2_from 3_to 4_when 5_info 6_done` (`6_done` carries `info_choice`: `video` or `items`; the choice itself also fires `info_choice`). G (name and phone last) `0_landing 1_from 2_to 3_rooms 4_contact 5_done` (before 30 Nov 2026 evening: `1_route 2_when 3_video`); its `generate_lead`, `lead_complete` and `lead_details_complete` all fire on step 4. H (concierge, same steps as G, `funnel = 'h'`) the same. Conversions: `generate_lead` and
 **`lead_complete` (both = name + phone saved by the backend, every funnel, `trackLeadSaved`; since 2 Dec 2026 `lead_complete` is the Google Ads conversion)**,
 `lead_details_complete` (every question answered, fired only after the backend saved the lead complete; this was `lead_complete` before 2 Dec 2026), `qualify_lead` (Google's standard name; rule in `lib/qualify.ts`, once per
 lead via `leads.qualified_at`) and `close_convert_lead` (a mover marked the job booked, server-side, `lib/booked.ts`). F also sends

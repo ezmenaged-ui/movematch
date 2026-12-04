@@ -1,4 +1,4 @@
-import { Award, Globe, ShieldCheck, Star, Timer } from 'lucide-react';
+import { Award, Eye, Globe, ShieldCheck, Star, Timer, UserRound } from 'lucide-react';
 import type { Funnel } from '@/lib/handoff';
 import type { Theme } from '../CallbackForm';
 import { LeadCard } from './LeadCard';
@@ -15,12 +15,45 @@ import { FootLinks } from './FootLinks';
 import { MoversSection } from './MoversSection';
 import type { PublicMover } from '@/lib/publicMovers';
 
-/** movers: funnel G only: the "our movers" cards replace the "how it works" and "why" sections (owner, 2 Dec 2026). */
-function Below({ locale, movers }: { locale: Locale; movers?: PublicMover[] }) {
+/**
+ * Funnel H (concierge): "we are not a moving company" and its own four-step "how it works", then the movers we check with.
+ * Same building blocks and styles as the sections below (`.lp-sec`, `.lp-steps`).
+ */
+function ConciergeSections({ locale }: { locale: Locale }) {
+  const c = t(locale).concierge;
+  return (
+    <>
+      <section className="lp-sec h-not" id="not-movers">
+        <div className="lp-wrap">
+          <h2>{c.not.title}</h2>
+          <ul className="lp-steps">
+            {c.not.items.map(([h, b]) => <li key={h}><ShieldCheck className="lp-why-ico" size={28} strokeWidth={1.5} aria-hidden /><h3>{h}</h3><p>{b}</p></li>)}
+          </ul>
+        </div>
+      </section>
+      <section className="lp-sec lp-sec-alt" id="how">
+        <div className="lp-wrap">
+          <h2>{c.how.title}</h2>
+          <ol className="lp-steps h-steps4">
+            {c.how.steps.map(([h, b], i) => <li key={h}><span className="lp-num">{i + 1}</span><h3>{h}</h3><p>{b}</p></li>)}
+          </ol>
+          <a href="#top" className="lp-btn lp-btn-inline">{c.how.cta}</a>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/**
+ * movers: funnel G only: the "our movers" cards replace the "how it works" and "why" sections (owner, 2 Dec 2026).
+ * concierge: funnel H: its own sections first, then the same mover cards worded "the movers we check with".
+ */
+function Below({ locale, movers, concierge = false }: { locale: Locale; movers?: PublicMover[]; concierge?: boolean }) {
   const d = t(locale);
   return (
     <>
-      {movers ? (movers.length > 0 && <MoversSection movers={movers} locale={locale} />) : <>
+      {concierge && <ConciergeSections locale={locale} />}
+      {movers ? (movers.length > 0 && <MoversSection movers={movers} locale={locale} concierge={concierge} />) : <>
       <section className="lp-sec" id="how">
         <div className="lp-wrap">
           <h2>{d.how.title}</h2>
@@ -42,7 +75,7 @@ function Below({ locale, movers }: { locale: Locale; movers?: PublicMover[] }) {
       <footer className="lp-foot">
         <div className="lp-wrap">
           <span>© {new Date().getFullYear()} <span translate="no">MoveMatch</span> · {locale === 'en' ? LEGAL.entityShortEn : LEGAL.entityShort}, {d.footer.companyId} {LEGAL.companyId}</span>
-          <span>{d.footer.note}</span>
+          <span>{concierge ? d.concierge.footerNote : d.footer.note}</span>
           <FootLinks locale={locale} />
         </div>
       </footer>
@@ -73,7 +106,7 @@ type P = { funnel: Funnel; entry: Entry; whatsapp: boolean; locale: Locale; alt:
  * pages only; the homepage (D on /, entry 'home') and the English pages keep the original photo. Styles: `.g-look` in landing.css.
  */
 export const gLook = (funnel: Funnel, entry: Entry, locale: Locale) =>
-  funnel === 'g' || ((funnel === 'd' || funnel === 'e') && locale === 'he' && entry !== 'home');
+  funnel === 'g' || funnel === 'h' || ((funnel === 'd' || funnel === 'e') && locale === 'he' && entry !== 'home');
 
 function ArtLanding({ funnel, entry, whatsapp, locale, alt }: P) {
   const d = t(locale);
@@ -101,19 +134,21 @@ function ArtLanding({ funnel, entry, whatsapp, locale, alt }: P) {
   );
 }
 
-function Points({ mobile = false, locale }: { mobile?: boolean; locale: Locale }) {
+function Points({ mobile = false, locale, concierge = false }: { mobile?: boolean; locale: Locale; concierge?: boolean }) {
   const d = t(locale);
+  const h = concierge ? d.concierge.hero : d.hero;
   return (
     <ul className={`ph-points ${mobile ? 'ph-mobile-points' : ''}`}>
-      <li><Timer size={34} strokeWidth={1.3} aria-hidden /><span>{d.hero.pointFast[0]}<br />{d.hero.pointFast[1]}</span></li>
-      <li><Award size={34} strokeWidth={1.3} aria-hidden /><span>{d.hero.pointRated[0]}<br />{d.hero.pointRated[1]}</span></li>
+      <li>{concierge ? <UserRound size={34} strokeWidth={1.3} aria-hidden /> : <Timer size={34} strokeWidth={1.3} aria-hidden />}<span>{h.pointFast[0]}<br />{h.pointFast[1]}</span></li>
+      <li>{concierge ? <Eye size={34} strokeWidth={1.3} aria-hidden /> : <Award size={34} strokeWidth={1.3} aria-hidden />}<span>{h.pointRated[0]}<br />{h.pointRated[1]}</span></li>
     </ul>
   );
 }
 
 function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers }: P) {
   const d = t(locale);
-  const h = d.hero.photo;
+  const ch = funnel === 'h'; // funnel H (concierge): G's page with its own words
+  const h = ch ? d.concierge.hero.photo : d.hero.photo;
   const g = gLook(funnel, entry, locale);
   return (
     <div className={`lp lp-photo${whatsapp ? ' lp-has-wa' : ''}`} id="top">
@@ -133,13 +168,13 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers }: P) {
         <div className="lp-wrap ph-grid">
           <div className="ph-copy">
             <h1><span className="ph-br">{h.before}</span><span className="lp-hl">{h.hl}<Swoosh /></span>{h.after && <span>{h.after}</span>}</h1>
-            <p className="lp-sub">{d.hero.subPhoto}</p>
-            <Points locale={locale} />
+            <p className="lp-sub">{ch ? d.concierge.hero.sub : d.hero.subPhoto}</p>
+            <Points locale={locale} concierge={ch} />
           </div>
-          <div className="ph-card">{funnel === 'g'
-            ? <QuickCard entry={entry} locale={locale} /> /* G: page 1 (from / to) is the card itself */
+          <div className="ph-card">{funnel === 'g' || funnel === 'h'
+            ? <QuickCard entry={entry} locale={locale} funnel={funnel} /> /* G and H: page 1 (from) is the card itself */
             : <LeadCard funnel={funnel} theme="photo" entry={entry} whatsapp={whatsapp} locale={locale} />}</div>
-          <Points mobile locale={locale} />
+          <Points mobile locale={locale} concierge={ch} />
         </div>
       </section>
       <div className="ph-proof">
@@ -149,23 +184,23 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers }: P) {
             <a className="ph-proof-item ph-proof-link" href="#movers">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/movers-faces.webp" alt="" width={300} height={176} aria-hidden />
-              <span>{d.hero.proofReal}</span>
+              <span>{ch ? d.concierge.hero.proofReal : d.hero.proofReal}</span>
             </a>
           ) : (
             <span className="ph-proof-item">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/movers-faces.webp" alt="" width={300} height={176} aria-hidden />
-              <span>{d.hero.proofReal}</span>
+              <span>{ch ? d.concierge.hero.proofReal : d.hero.proofReal}</span>
             </span>
           )}
           <span className="ph-proof-sep" aria-hidden />
           <span className="ph-proof-item">
             <span className="ph-stars" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={18} fill="currentColor" strokeWidth={0} />)}</span>
-            <span>{d.hero.proofRated}</span>
+            <span>{ch ? d.concierge.hero.proofRated : d.hero.proofRated}</span>
           </span>
         </div>
       </div>
-      <Below locale={locale} movers={movers} />
+      <Below locale={locale} movers={movers} concierge={ch} />
     </div>
   );
 }

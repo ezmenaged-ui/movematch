@@ -3,7 +3,7 @@ import { db, LeadRow, phoneRecent } from '@/lib/db';
 import { notifyLead } from '@/lib/notify';
 import { hasTemplate, sendWhatsApp, trySendSms, trySendWhatsApp, waEnabled } from '@/lib/whatsapp';
 import { alertWithSmsBackup } from '@/lib/automations';
-import { operatorAlertSms } from '@/lib/alertSms';
+import { conciergeAlertSms, operatorAlertSms } from '@/lib/alertSms';
 import { homeLeadsLive, isQaEntry, isTestLead } from '@/lib/qa';
 import { siteUrl } from '@/lib/notify';
 import { cleanLeadInput } from '@/lib/sanitize';
@@ -18,6 +18,7 @@ import { tenderOpenedSms } from '@/lib/clientSms';
  */
 async function sendTenderOpened(l: LeadRow) {
   if (isQaEntry(l)) return; // /qa test area: no WhatsApp or SMS to anyone
+  if (l.variant === 'concierge') return; // funnel H: the operator calls the client; no tender link, no message
   // v2 (Utility, link written in the template) once approved; until then the original template, if configured.
   const v2 = hasTemplate('client_tender_opened_v2');
   if (waEnabled() && (v2 || hasTemplate('client_tender_opened')) && !isTestLead(l)) { // test leads: SMS only
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ id: 'ok', token: 'ok' });
   }
   const variant = body.variant;
-  if (variant !== 'a' && variant !== 'wizard' && variant !== 'form' && variant !== 'items' && variant !== 'choice' && variant !== 'quick') return NextResponse.json({ error: 'variant' }, { status: 400 });
+  if (variant !== 'a' && variant !== 'wizard' && variant !== 'form' && variant !== 'items' && variant !== 'choice' && variant !== 'quick' && variant !== 'concierge') return NextResponse.json({ error: 'variant' }, { status: 400 });
   const p = cleanLeadInput(body);
   if (!isValidName(String(p.name || '')) || !isValidPhone(String(p.phone || ''))) {
     return NextResponse.json({ error: 'invalid' }, { status: 422 });
@@ -48,6 +49,9 @@ export async function POST(req: NextRequest) {
   p.variant = variant;
   // Where the lead came in: 'home' (homepage, held from movers until HOME_LEADS_LIVE=1), 'qa' (/qa test area), else a live funnel.
   if (body.entry === 'qa' || (body.entry === 'home' && !homeLeadsLive())) p.entry = body.entry;
+  // Funnel H (concierge): never for movers. Stored like a held homepage lead, so real movers don't see it in their panel
+  // (migration 023); the operator calls the client and can still send it to movers by hand from /admin.
+  if (variant === 'concierge' && p.entry !== 'qa') p.entry = 'home';
   p.user_agent = (req.headers.get('user-agent') || '').slice(0, 400);
 
   const { data, error } = await db().rpc('mm_create_lead', { p });
@@ -64,6 +68,15 @@ export async function POST(req: NextRequest) {
     // Funnel A is already complete here, so also WhatsApp the operator. Only A: funnel G creates the lead and completes it
     // a moment later, and that completion (PATCH → onLeadComplete) already alerts the operator; checking the status here
     // could catch G's completion first and send a second, wrongly worded alert.
+    if (l.variant === 'concierge') {
+      // Funnel H: the operator only, the moment name and phone are saved: SMS (not WhatsApp) + email. Nothing to the client
+      // or to movers. /qa leads: email only (silent); QA test leads: the SMS still goes to the operator, as for every funnel.
+      await Promise.all([
+        !isQaEntry(l) && trySendSms('op-concierge', process.env.OPERATOR_WHATSAPP || '', conciergeAlertSms(l, siteUrl())),
+        notifyLead('new', l),
+      ]);
+      return;
+    }
     await Promise.all([
       l.client_code && sendTenderOpened(l),
       notifyLead('new', l),

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { clearHandoff, liveHandoff, loadHandoff } from '@/lib/handoff';
 import { createLead, funnelParams, LeadGoneError, LeadRef, PhoneRecentError, trackLeadSaved, trackOnce, trackStep, updateLead } from '@/lib/client';
 import { Address, isValidName, isValidPhone, msgs, normalizePhone, phoneRecentMsg, ROOMS_OPTIONS, Rooms } from '@/lib/validate';
-import { clearQuick, emptyQuickAddress, loadQuick, quickAddr, saveQuick, validateQuick } from '@/lib/quick';
+import { clearQuick, emptyQuickAddress, loadQuick, QUICK, quickAddr, type QuickFunnel, saveQuick, validateQuick } from '@/lib/quick';
 import { FlowShell } from './themed/FlowShell';
 import { useT } from './Locale';
 import { QuickAddress } from './QuickAddress';
@@ -15,7 +15,7 @@ import { Blueprint, Corners, Spinner } from './ui';
 
 const S_TO = 2, S_ROOMS = 3, S_CONTACT = 4, S_DONE = 5, TOTAL = 5;
 const STEP_NAMES = ['from', 'to', 'rooms', 'contact', 'done'];
-const FUNNEL = 'g', THEME = 'photo';
+const THEME = 'photo';
 
 /** Home size as one dropdown (same values as the tiles in the other funnels). */
 function RoomsSelect({ value, onChange, error }: { value: Rooms | '' | undefined; onChange: (v: Rooms) => void; error?: string }) {
@@ -38,12 +38,16 @@ function RoomsSelect({ value, onChange, error }: { value: Rooms | '' | undefined
 /**
  * Funnel G after the landing card (lib/quick.ts): 2 to → 3 rooms → 4 name + phone (creates and completes the lead) → 5 done.
  * Resume (/t/<code>/continue on a G lead left partial, e.g. the completing call failed): the details are saved, so it just completes it.
+ * funnel 'h' (concierge, /h/steps): the same steps with H's wording (T.concierge.quick over T.quick), variant 'concierge',
+ * and H's consent line. Its lead goes to the operator only (app/api/leads/route.ts).
  */
-export function QuickSteps() {
-  const T = useT(), q = T.quick, w = T.wiz, MSG = msgs('he');
+export function QuickSteps({ funnel = 'g' }: { funnel?: QuickFunnel }) {
+  const FUNNEL = funnel, CFG = QUICK[funnel];
+  const T = useT(), w = T.wiz, MSG = msgs('he');
+  const q = funnel === 'h' ? { ...T.quick, ...T.concierge.quick } : T.quick;
   const router = useRouter();
   const [ready, setReady] = useState(false);
-  const [landing, setLanding] = useState('/g/photo');
+  const [landing, setLanding] = useState<string>(CFG.landing);
   const [step, setStep] = useState(S_TO);
   const [from, setFrom] = useState<Address | null>(null);
   const [to, setTo] = useState<Address>(emptyQuickAddress);
@@ -63,35 +67,35 @@ export function QuickSteps() {
     const ev = { ...funnelParams(FUNNEL, THEME), has_video: false, has_items: false };
     trackOnce('lead_details_complete', r.id, ev);
     if (res?.new_qualified) trackOnce('qualify_lead', r.id, { ...ev, has_inventory: !!res.has_inventory });
-    clearQuick(); clearHandoff();
+    clearQuick(funnel); clearHandoff();
   }
 
   useEffect(() => {
-    const d = loadQuick();
+    const d = loadQuick(funnel);
     if (d && !Object.keys(validateQuick(d.from, 'he')).length) {
-      setFrom(d.from); setTo(d.to || emptyQuickAddress()); setLanding(d.landing || '/g/photo');
+      setFrom(d.from); setTo(d.to || emptyQuickAddress()); setLanding(d.landing || CFG.landing);
       setStep(Math.max(S_TO, Math.min(d.step || S_TO, S_CONTACT)));
       setReady(true);
       return;
     }
-    const h0 = loadHandoff('g');
-    if (!h0) { router.replace('/g/photo' + window.location.search); return; }
+    const h0 = loadHandoff(funnel);
+    if (!h0) { router.replace(CFG.landing + window.location.search); return; }
     (async () => {
       const h = await liveHandoff(h0);
-      if (!h) { router.replace('/g/photo' + window.location.search); return; }
+      if (!h) { router.replace(CFG.landing + window.location.search); return; }
       try { await complete(h.ref, {}); setStep(S_DONE); setReady(true); }
-      catch { router.replace('/g/photo' + window.location.search); }
+      catch { router.replace(CFG.landing + window.location.search); }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Keep the draft so a reload comes back to the same step.
   useEffect(() => {
-    if (ready && from && step < S_DONE) saveQuick({ from, to, step, theme: THEME, landing });
-  }, [ready, from, to, step, landing]);
+    if (ready && from && step < S_DONE) saveQuick({ from, to, step, theme: THEME, landing }, funnel);
+  }, [ready, from, to, step, landing, funnel]);
 
   // One funnel_step event per step shown (0_landing and 1_from are sent by the landing card).
-  useEffect(() => { if (ready && from) trackStep(FUNNEL, THEME, step, STEP_NAMES[step - 1]); }, [ready, from, step]);
+  useEffect(() => { if (ready && from) trackStep(FUNNEL, THEME, step, STEP_NAMES[step - 1]); }, [ready, from, step, FUNNEL]);
 
   const show = (n: number) => { setStep(n); setFail(''); setErr({}); setAddrErr({}); window.scrollTo({ top: 0 }); };
   /** Each step gets its own history entry, so the phone's Back button goes to the previous step. */
@@ -146,7 +150,7 @@ export function QuickSteps() {
         if (r) { try { await updateLead(r, fields); } catch (x) { if (!(x instanceof LeadGoneError)) throw x; r = null; } }
         if (!r) {
           // landing_path: G saves the lead on /g/steps, so name the landing page the visitor actually came in on (/g/photo).
-          r = await createLead('quick', { ...fields, ...details, city: fromCity, theme: THEME, status: 'partial', furthest_step: S_CONTACT, landing_path: landing }, hp);
+          r = await createLead(CFG.variant, { ...fields, ...details, city: fromCity, theme: THEME, status: 'partial', furthest_step: S_CONTACT, landing_path: landing }, hp);
           setRef(r);
           const fp = funnelParams(FUNNEL, THEME);
           trackLeadSaved(r.id, fp); // generate_lead + lead_complete: the phone is saved
@@ -244,7 +248,7 @@ export function QuickSteps() {
               </div>
             )}
             {/* Consent ("בלחיצה…") right under the send button, still before the client presses it. */}
-            {step === S_CONTACT && <LegalNote className="q-legal" />}
+            {step === S_CONTACT && <LegalNote className="q-legal" text={funnel === 'h' ? T.concierge.consent : undefined} />}
           </form>
         </Blueprint>
       </div>

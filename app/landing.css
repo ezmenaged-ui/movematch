@@ -568,3 +568,8 @@ a.ph-proof-link span { text-decoration: underline; text-decoration-color: #b9cbe
 .g-mv-more { margin-top: auto; font-size: 14px; font-weight: 700; color: var(--lp-blue-dk); }
 .g-mv-all { text-align: center; margin: 14px 0 0; }
 .g-mv-all a { color: var(--lp-blue-dk); font-weight: 600; }
+
+/* Funnel H (concierge, /h/photo): "איך זה עובד" has four steps (components/themed/ThemedLanding.tsx → ConciergeSections). */
+@media (min-width: 640px) { .lp-steps.h-steps4 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1025px) { .lp-steps.h-steps4 { grid-template-columns: repeat(4, 1fr); } }
+.h-not .lp-steps li { border-color: #cfe0f3; }

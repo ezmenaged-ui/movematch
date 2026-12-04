@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Entry, funnelParams, getAttribution, setEntry, track, trackStep } from '@/lib/client';
 import type { Address } from '@/lib/validate';
 import { DEFAULT_LOCALE, lp, t, type Locale } from '@/lib/i18n';
-import { emptyQuickAddress, loadQuick, saveQuick, validateQuick } from '@/lib/quick';
+import { emptyQuickAddress, loadQuick, QUICK, type QuickFunnel, saveQuick, validateQuick } from '@/lib/quick';
 import { QuickAddress } from '../QuickAddress';
 import { floatWaUrl } from './WhatsAppFloat';
 import { WhatsAppIcon } from './WhatsAppCta';
@@ -13,9 +13,11 @@ import { WhatsAppIcon } from './WhatsAppCta';
 /**
  * Funnel G, step 1, inside the landing card: where they move from (one address box, floor, elevator yes / no).
  * Nothing is sent to the server here: the answers are kept in the browser (lib/quick.ts) and /g/steps asks the rest.
+ * funnel 'h' (concierge, /h/photo): the same card, its own draft and analytics, then /h/steps.
  */
-export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: Entry; locale?: Locale }) {
+export function QuickCard({ entry = null, locale = DEFAULT_LOCALE, funnel = 'g' }: { entry?: Entry; locale?: Locale; funnel?: QuickFunnel }) {
   const d = t(locale);
+  const secure = funnel === 'h' ? d.concierge.quick.secure : d.card.secure;
   const router = useRouter();
   const [from, setFrom] = useState<Address>(emptyQuickAddress);
   const [err, setErr] = useState<Partial<Record<keyof Address, string>>>({});
@@ -23,10 +25,10 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
 
   useEffect(() => {
     setEntry(entry); getAttribution(); // keep the ad click (gclid, UTMs) for this visitor
-    track('landing_view', funnelParams('g', 'photo')); trackStep('g', 'photo', 0, 'landing');
-    const s = loadQuick(); // came back from /g/steps: show the answer again
+    track('landing_view', funnelParams(funnel, 'photo')); trackStep(funnel, 'photo', 0, 'landing');
+    const s = loadQuick(funnel); // came back from /g/steps: show the answer again
     if (s) setFrom(s.from);
-  }, [entry]);
+  }, [entry, funnel]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -37,10 +39,10 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
       return;
     }
     setBusy(true);
-    const prev = loadQuick();
-    saveQuick({ from, to: prev?.to || emptyQuickAddress(), step: Math.max(2, prev?.step || 2), theme: 'photo', landing: window.location.pathname });
-    trackStep('g', 'photo', 1, 'from');
-    router.push(lp(locale, '/g/steps') + window.location.search);
+    const prev = loadQuick(funnel);
+    saveQuick({ from, to: prev?.to || emptyQuickAddress(), step: Math.max(2, prev?.step || 2), theme: 'photo', landing: window.location.pathname }, funnel);
+    trackStep(funnel, 'photo', 1, 'from');
+    router.push(lp(locale, QUICK[funnel].steps) + window.location.search);
   }
 
   return (
@@ -54,9 +56,9 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE }: { entry?: E
       {/* Phones: WhatsApp right under "המשך" (the floating button is hidden on G phones, see landing.css). Same starter as the
           floating button, so the bot labels these chats FW. */}
       <div className="q-after">
-        <p className="lp-secure"><span>{d.card.secure}</span></p>
+        <p className="lp-secure"><span>{secure}</span></p>
         <a className="q-wa" href={floatWaUrl(locale)} target="_blank" rel="noopener noreferrer" aria-label={d.waFloat.aria}
-          onClick={() => track('wa_cta_click', { ...funnelParams('g', 'photo'), landing_page: 'g', placement: 'g_card' })}>
+          onClick={() => track('wa_cta_click', { ...funnelParams(funnel, 'photo'), landing_page: funnel, placement: 'g_card' })}>
           <WhatsAppIcon size={32} />
         </a>
       </div>

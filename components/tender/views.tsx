@@ -169,6 +169,6 @@ export async function ContinueView({ code, locale }: { code: string; locale: Loc
   if (locale === 'he' && t.lang === 'en') redirect(`/en/t/${code}/continue`);
   // English: only D and E have English steps; anything else continues in English as E (same questions).
   // G (quick): its lead already has every detail, so /g/steps just completes it.
-  const funnel = t.variant === 'wizard' ? 'b' : t.variant === 'items' ? 'd' : t.variant === 'choice' || t.variant === 'chat' ? 'e' : t.variant === 'quick' ? 'g' : 'c';
+  const funnel = t.variant === 'wizard' ? 'b' : t.variant === 'items' ? 'd' : t.variant === 'choice' || t.variant === 'chat' ? 'e' : t.variant === 'quick' ? 'g' : t.variant === 'concierge' ? 'h' : 'c';
   return <ResumeLead funnel={locale === 'en' && funnel !== 'd' ? 'e' : funnel} lead={t.resume} />;
 }

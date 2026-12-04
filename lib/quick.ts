@@ -10,25 +10,31 @@ import { detectCity } from './addrCity';
  *   2 to: the same three questions · 3 rooms in the current home (a dropdown) · 4 name + phone → 5 done.
  * No date, no video, no item list, no house number, no parking (shorter on purpose, since 30 Nov 2026).
  * Until step 4 nothing is on the server: the answers live in this browser draft. Step 4 creates the lead and completes it.
+ * Funnel H ("concierge", /h/photo, 4 Dec 2026) runs the same steps with its own wording, variant and draft (QUICK below).
  */
 export type QuickDraft = { from: Address; to: Address; step: number; theme: FlowTheme; landing: string; t: number };
-const KEY = 'mm_quick_g3';
+export type QuickFunnel = 'g' | 'h';
+/** Per funnel: DB variant, landing page, follow-up page, and the browser draft's key (separate, so G and H never mix). */
+export const QUICK = {
+  g: { variant: 'quick', landing: '/g/photo', steps: '/g/steps', key: 'mm_quick_g3' },
+  h: { variant: 'concierge', landing: '/h/photo', steps: '/h/steps', key: 'mm_quick_h1' },
+} as const;
 const MAX_AGE = 3 * 864e5;
 
 export const emptyQuickAddress = (): Address => ({ ...emptyAddress() });
 
-export function loadQuick(): QuickDraft | null {
+export function loadQuick(f: QuickFunnel = 'g'): QuickDraft | null {
   try {
-    const d: QuickDraft | null = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const d: QuickDraft | null = JSON.parse(localStorage.getItem(QUICK[f].key) || 'null');
     if (d && d.from && d.to && Date.now() - d.t < MAX_AGE) return d;
   } catch { /* private mode */ }
   return null;
 }
-export function saveQuick(d: Omit<QuickDraft, 't'>) {
-  try { localStorage.setItem(KEY, JSON.stringify({ ...d, t: Date.now() })); } catch { /* private mode */ }
+export function saveQuick(d: Omit<QuickDraft, 't'>, f: QuickFunnel = 'g') {
+  try { localStorage.setItem(QUICK[f].key, JSON.stringify({ ...d, t: Date.now() })); } catch { /* private mode */ }
 }
-export function clearQuick() {
-  try { localStorage.removeItem(KEY); } catch { /* ignore */ }
+export function clearQuick(f: QuickFunnel = 'g') {
+  try { localStorage.removeItem(QUICK[f].key); } catch { /* ignore */ }
 }
 
 /**

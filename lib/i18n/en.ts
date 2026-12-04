@@ -429,5 +429,52 @@ export const en: Dict = {
     moversAll: 'All movers',
     moversCta: 'Get quotes from these movers',
   },
+  /** Funnel H (Hebrew only, /h/photo): English kept in step with ./he.ts for the Dict type; no English page uses it yet. */
+  concierge: {
+    meta: {
+      title: 'MoveMatch · We check moving prices for you',
+      description: 'MoveMatch is not a moving company. One person talks to you, checks prices with all our rated movers and shows you every quote, openly. Free, with no obligation.',
+    },
+    hero: {
+      photo: { before: 'Not a moving company. ', hl: 'We check prices', after: ' for you' },
+      sub: 'One person talks to you, checks prices with all our rated movers and shows you every quote, openly.',
+      pointFast: ['One person', 'only'],
+      pointRated: ['Open', 'prices'],
+      proofReal: 'We work for you, not for the movers',
+      proofRated: 'Rated movers only',
+    },
+    not: {
+      title: 'We are not a moving company',
+      items: [
+        ['We work for you', "We don't sell you a move. Our job is to get you a good price from a good mover."],
+        ['One call instead of ten', "You won't have to call moving companies, explain your move to each one and wait for them to call back."],
+        ['Every price on the table', 'See what each mover quoted and choose yourself. Free, with no obligation.'],
+      ] as [string, string][],
+    },
+    how: {
+      title: 'How it works',
+      steps: [
+        ['Tell us about your move', 'One minute: from, to and how many rooms.'],
+        ['One person calls you', 'A short call with someone from MoveMatch to understand what is moving. Just them, not ten movers.'],
+        ['We check with every mover', 'We ask the rated moving companies we work with for you, and get a quote from each.'],
+        ['You get every price', 'We show you each quote as it is, and you choose. No back and forth.'],
+      ] as [string, string][],
+      cta: 'Check prices for me',
+    },
+    footerNote: 'The service is free for you. Someone from MoveMatch contacts you, and movers get the move details only to quote a price.',
+    consent: 'By clicking I agree that MoveMatch may contact me by phone, SMS and WhatsApp, and that the move details may be passed to movers to get price quotes for me.',
+    quick: {
+      secure: 'Free · movers will not call you',
+      hiddenH1: 'We check moving prices for you',
+      contactTitle: 'Who should we call?',
+      contactSub: 'Only we will call. We check prices with the movers for you and come back with all of them.',
+      send: 'Check prices for me',
+      doneTitle: 'Got it. We will call you soon.',
+      doneBody: 'We will go over a few details in a short call, check prices with our rated movers and come back to you with every quote. Movers will not call you directly.',
+      moversH: 'The movers we check with',
+      moversSub: 'All rated by real customers. We get their quotes for you, and they do not call you.',
+      moversCta: 'Check prices for me',
+    },
+  },
   trustRow: { real: 'Real, professional movers', alt: 'MoveMatch movers', sideAlt: 'MoveMatch movers next to the truck' },
 };

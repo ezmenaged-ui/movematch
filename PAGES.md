@@ -2,7 +2,7 @@
 
 Domain: `movematch.co.il`. Everything below hangs off that domain.
 
-## 1. Funnels (11): 5 flows × 2 designs, plus G (photo only)
+## 1. Funnels (12): 5 flows × 2 designs, plus G and H (photo only)
 
 Each funnel starts on its landing page, where the client gives name and phone (the lead is saved right there). Then it continues on the funnel's own follow-up page. **photo** = real-photo design, **art** = illustrated design.
 
@@ -19,6 +19,7 @@ Each funnel starts on its landing page, where the client gives name and phone (t
 | 9 | E · photo | `/e/photo` | `/e/steps` | Same wizard as D up to "when", then **one information page**: the client picks a full ~3-minute walk-through video of the apartment **or** the item list (that one is required; the other can be added as an optional extra). Videos under 3 minutes get a warning but can still be sent. Adding the other one too earns ₪50 off. On desktop, a video filmed on the phone via the QR code sends the client back to the computer to finish (like D). |
 | 10 | E · art | `/e/art` | `/e/steps` | Same as E, illustrated design. |
 | 11 | G · photo | `/g/photo` | `/g/steps` | **Quick, details last** (since 30 Nov 2026): 1 the landing card asks where from: one free-text box "כתובת נוכחית" (street, number, city) with the floor beside it, and a yes/no elevator switch → 2 where to ("כתובת חדשה", the same). Google suggestions are offered but never required: any text is accepted (since 2 Dec 2026; before, a missing city stopped the page with a red message). The city is taken from a picked suggestion or the text (`cityInText` in `lib/areas.ts`) for routing; if none is found the lead goes to the operator to route by hand → 3 rooms in the current home (a dropdown) → 4 name + phone. No date, video, item list, house number, parking or elevator size. Nothing is saved until name + phone: the answers wait in the browser (`lib/quick.ts`); step 4 creates the lead and completes it at once (movers alerted). It does not fire `qualify_lead` (no date). Variant `quick` (migration 030). Hebrew only; `/g` → `/g/photo`; test copy `/qa/g/photo`. Pages 1–2 move on only when the client taps "המשך" (no auto-advance since 2 Dec 2026); the rooms dropdown on page 3 still moves on by itself. Under the hero, **"אלה המובילים שלנו"**: a card per public mover (logo, name, years, ratings, tagline; opens `/our-movers/<slug>` in a new tab) replaces "איך זה עובד" and "למה רק מובילים מדורגים" (`components/themed/MoversSection.tsx`); the faces strip links to it. |
+| 12 | H · photo | `/h/photo` | `/h/steps` | **"We are not a moving company"** (since 4 Dec 2026): **G's exact steps** (from on the landing card → to → rooms → name + phone), worded as a concierge: one person from MoveMatch calls the client, checks prices with all our rated movers and shows every quote openly; movers do not call the client. Headline "לא חברת הובלות. בודקים בשבילכם מחירים"; under the hero "אנחנו לא חברת הובלות", a four-step "איך זה עובד", then G's mover cards worded "המובילים שאנחנו בודקים מולם". Its own consent line and footer note ("נציג MoveMatch ייצור איתי קשר…"). Text: `concierge` in `lib/i18n/he.ts`. **Leads go to the operator only**: the moment name + phone are saved, an **SMS** (not WhatsApp) to `OPERATOR_WHATSAPP` and the lead email (`app/api/leads/route.ts`); **no message to the client, no mover alerted**, and completing it does not run `onLeadComplete`. Stored as variant `concierge` (migration 032) with `entry = 'home'`, so real movers don't see it in their panel; the operator can still send one to movers by hand from `/admin`. `/qa/h/photo`: email only. Hebrew only; `/h` → `/h/photo`. Code: `QuickCard` / `QuickSteps` with `funnel="h"`, `QUICK` in `lib/quick.ts` (own browser draft). |
 
 **/f · E with a WhatsApp option** (`app/f/page.tsx`): funnel E's photo landing page, unchanged, plus a WhatsApp block at the top of the
 lead card ("רוצים לספר לנו על המעבר בוואטסאפ?", green "המשיכו בוואטסאפ" button, then "או השאירו פרטים כאן" above E's form).
@@ -72,7 +73,7 @@ usual "tender opened" message and the operator gets the alert (phone + email), b
 see the lead in their panel (`entry = 'home'`, migration 023). Real ones are forwarded by hand from `/admin`.
 To make the homepage live: set `HOME_LEADS_LIVE=1` in Vercel and redeploy.
 
-**Test area `/qa`** (also `/QA`): a menu of all 11 funnels at `/qa/<funnel>/<theme>` (e.g. `/qa/b/art`; `/qa/b` → photo).
+**Test area `/qa`** (also `/QA`): a menu of all 12 funnels at `/qa/<funnel>/<theme>` (e.g. `/qa/b/art`; `/qa/b` → photo).
 Safe to send to anyone: the lead is saved as a test lead (`entry = 'qa'`), the operator gets the **email only**, and **no WhatsApp
 or SMS goes to anyone** (not the phone entered, not movers, not the operator). It skips the 30-day phone rule, sends no
 GA4 / Google Ads events, and every page shows a purple "סביבת בדיקות" strip. Not indexed by Google.

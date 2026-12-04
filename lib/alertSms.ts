@@ -13,3 +13,10 @@ export const moverAlertSms = (l: LeadRow, m: { token: string }, site: string) =>
 
 export const operatorAlertSms = (l: LeadRow, site: string) =>
   [`MoveMatch: ליד מלא ${tenderRef(l)}${l.entry === 'home' ? ' (דף הבית, לא נשלח למובילים)' : ''}`, `${l.name} · ${l.phone}${isEnLead(l) ? ' · אנגלית' : ''}`, l.variant === 'a' ? `${l.city || '?'} · להתקשר ללקוח` : route(l), `${site}/admin`].join('\n');
+
+/**
+ * Funnel H (concierge): the operator's SMS the moment name and phone are saved. The client was promised one call from us
+ * and no calls from movers, so it says so. Rooms, floors and elevator are in the email.
+ */
+export const conciergeAlertSms = (l: LeadRow, site: string) =>
+  [`MoveMatch משפך H: להתקשר ללקוח ${tenderRef(l)}`, `${l.name} · ${l.phone}`, route(l), 'לא נשלח למובילים', `${site}/admin`].join('\n');

@@ -10,8 +10,8 @@ import { MoverRatings } from '../MoverRatings';
  * each card now opens the mover's public profile (/our-movers/<slug>) in a new tab, so what they typed in the card stays.
  * Same movers and order as /our-movers (mm_public_movers).
  */
-export function MoversSection({ movers, locale }: { movers: PublicMover[]; locale: Locale }) {
-  const q = t(locale).quick;
+export function MoversSection({ movers, locale, concierge = false }: { movers: PublicMover[]; locale: Locale; concierge?: boolean }) {
+  const q = concierge ? { ...t(locale).quick, ...t(locale).concierge.quick } : t(locale).quick; // funnel H: "the movers we check with"
   return (
     <section className="lp-sec g-mv" id="movers">
       <div className="lp-wrap">

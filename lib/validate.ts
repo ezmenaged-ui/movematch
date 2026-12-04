@@ -1,6 +1,6 @@
 import { t, type Locale } from './i18n';
 
-export type Variant = 'a' | 'wizard' | 'form' | 'items' | 'choice' | 'quick';
+export type Variant = 'a' | 'wizard' | 'form' | 'items' | 'choice' | 'quick' | 'concierge';
 
 export type ElevatorType = 'small' | 'regular' | 'large';
 /** Elevator size: what movers need to know (does a sofa / fridge fit?). */

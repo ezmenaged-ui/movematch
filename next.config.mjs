@@ -18,6 +18,7 @@ export default {
       { source: '/d', destination: '/d/photo', permanent: false },
       { source: '/e', destination: '/e/photo', permanent: false },
       { source: '/g', destination: '/g/photo', permanent: false }, // G: photo design only
+      { source: '/h', destination: '/h/photo', permanent: false }, // H (concierge): photo design only
       // English site (/en): D and E exist in the photo design only.
       { source: '/en/:funnel(d|e)', destination: '/en/:funnel/photo', permanent: false },
       { source: '/en/:funnel(d|e)/art', destination: '/en/:funnel/photo', permanent: false },
