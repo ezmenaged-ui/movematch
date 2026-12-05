@@ -16,31 +16,21 @@ import { MoversSection } from './MoversSection';
 import type { PublicMover } from '@/lib/publicMovers';
 
 /**
- * Funnel H (concierge): "we are not a moving company" and its own four-step "how it works", then the movers we check with.
- * Same building blocks and styles as the sections below (`.lp-sec`, `.lp-steps`).
+ * Funnel H (concierge): one section "we're not a moving company, so how does it work?" in three steps, then the movers we
+ * check with (owner, 5 Dec 2026). Same building blocks and styles as the sections below (`.lp-sec`, `.lp-steps`).
  */
 function ConciergeSections({ locale }: { locale: Locale }) {
   const c = t(locale).concierge;
   return (
-    <>
-      <section className="lp-sec h-not" id="not-movers">
-        <div className="lp-wrap">
-          <h2>{c.not.title}</h2>
-          <ul className="lp-steps">
-            {c.not.items.map(([h, b]) => <li key={h}><ShieldCheck className="lp-why-ico" size={28} strokeWidth={1.5} aria-hidden /><h3>{h}</h3><p>{b}</p></li>)}
-          </ul>
-        </div>
-      </section>
-      <section className="lp-sec lp-sec-alt" id="how">
-        <div className="lp-wrap">
-          <h2>{c.how.title}</h2>
-          <ol className="lp-steps h-steps4">
-            {c.how.steps.map(([h, b], i) => <li key={h}><span className="lp-num">{i + 1}</span><h3>{h}</h3><p>{b}</p></li>)}
-          </ol>
-          <a href="#top" className="lp-btn lp-btn-inline">{c.how.cta}</a>
-        </div>
-      </section>
-    </>
+    <section className="lp-sec lp-sec-alt" id="how">
+      <div className="lp-wrap">
+        <h2>{c.how.title}</h2>
+        <ol className="lp-steps">
+          {c.how.steps.map(([h, b], i) => <li key={h}><span className="lp-num">{i + 1}</span><h3>{h}</h3><p>{b}</p></li>)}
+        </ol>
+        <a href="#top" className="lp-btn lp-btn-inline">{c.how.cta}</a>
+      </div>
+    </section>
   );
 }
 
@@ -148,11 +138,11 @@ function Points({ mobile = false, locale, concierge = false }: { mobile?: boolea
 function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers }: P) {
   const d = t(locale);
   const ch = funnel === 'h'; // funnel H (concierge): G's page with its own words
-  const h = ch ? d.concierge.hero.photo : d.hero.photo;
+  const h = d.hero.photo;
   const g = gLook(funnel, entry, locale);
   return (
     <div className={`lp lp-photo${whatsapp ? ' lp-has-wa' : ''}`} id="top">
-      <section className={`lp-hero${g ? ' g-look' : ''}`}>
+      <section className={`lp-hero${g ? ' g-look' : ''}${ch ? ' h-look' : ''}`}>
         <div className="ph-media">
           <picture>
             {/* G's desktop photo (G, D, E, /f): the owner's edit with a real skyline (phones use a background strip, see landing.css). */}
@@ -167,7 +157,12 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers }: P) {
         </div>
         <div className="lp-wrap ph-grid">
           <div className="ph-copy">
-            <h1><span className="ph-br">{h.before}</span><span className="lp-hl">{h.hl}<Swoosh /></span>{h.after && <span>{h.after}</span>}</h1>
+            {ch ? (
+              /* H: "אנחנו לא חברת הובלות!" with a red underline under "לא", then a smaller second line. */
+              <h1 className="h-h1"><span>{d.concierge.hero.photo.before}</span><span className="lp-hl h-red">{d.concierge.hero.photo.hl}<Swoosh red /></span><span>{d.concierge.hero.photo.after}</span><span className="h-h1-2">{d.concierge.hero.photo.line2}</span></h1>
+            ) : (
+              <h1><span className="ph-br">{h.before}</span><span className="lp-hl">{h.hl}<Swoosh /></span>{h.after && <span>{h.after}</span>}</h1>
+            )}
             <p className="lp-sub">{ch ? d.concierge.hero.sub : d.hero.subPhoto}</p>
             <Points locale={locale} concierge={ch} />
           </div>
@@ -182,14 +177,16 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers }: P) {
           {/* With the movers section (G), the faces lead to it: visitors tapped them to check the movers are real. */}
           {movers?.length ? (
             <a className="ph-proof-item ph-proof-link" href="#movers">
+              {/* H: no movers' faces (owner, 5 Dec 2026). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/movers-faces.webp" alt="" width={300} height={176} aria-hidden />
+              {!ch && <img src="/movers-faces.webp" alt="" width={300} height={176} aria-hidden />}
               <span>{ch ? d.concierge.hero.proofReal : d.hero.proofReal}</span>
             </a>
           ) : (
             <span className="ph-proof-item">
+              {/* H: no movers' faces (owner, 5 Dec 2026). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/movers-faces.webp" alt="" width={300} height={176} aria-hidden />
+              {!ch && <img src="/movers-faces.webp" alt="" width={300} height={176} aria-hidden />}
               <span>{ch ? d.concierge.hero.proofReal : d.hero.proofReal}</span>
             </span>
           )}

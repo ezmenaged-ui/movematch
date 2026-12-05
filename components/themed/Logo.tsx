@@ -13,11 +13,14 @@ export function Logo({ className = '', href = '/' }: { className?: string; href?
 }
 
 /** Hand-drawn style underline used under a key word in headings. */
-export function Swoosh({ className = '' }: { className?: string }) {
+export function Swoosh({ className = '', red = false }: { className?: string; red?: boolean }) {
+  const id = red ? 'lpswr' : 'lpsw'; // red: funnel H's underline under "לא"
   return (
     <svg className={`lp-swoosh ${className}`} viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden>
-      <path d="M4 10C60 3 140 2 196 6" fill="none" stroke="url(#lpsw)" strokeWidth="5" strokeLinecap="round" />
-      <defs><linearGradient id="lpsw" x1="0" x2="1"><stop offset="0" stopColor="#7cc4f5" /><stop offset="1" stopColor="#1769d6" /></linearGradient></defs>
+      <path d="M4 10C60 3 140 2 196 6" fill="none" stroke={`url(#${id})`} strokeWidth="5" strokeLinecap="round" />
+      <defs><linearGradient id={id} x1="0" x2="1">{red
+        ? <><stop offset="0" stopColor="#f87171" /><stop offset="1" stopColor="#dc2626" /></>
+        : <><stop offset="0" stopColor="#7cc4f5" /><stop offset="1" stopColor="#1769d6" /></>}</linearGradient></defs>
     </svg>
   );
 }
