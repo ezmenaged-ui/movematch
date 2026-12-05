@@ -576,8 +576,13 @@ a.ph-proof-link span { text-decoration: underline; text-decoration-color: #b9cbe
 @media (max-width: 1179px) {
   .lp-hero.h-look .ph-media { height: 110px; }
   .lp-photo .h-look h1 { font-size: clamp(26px, 7.4vw, 44px); margin-bottom: 8px; }
-  .lp-photo .h-look .lp-sub { font-size: 14px; line-height: 1.45; max-width: 40ch; }
+  /* The text under the headline in two rows on phones (owner, 5 Dec 2026). */
+  .lp-photo .h-look .lp-sub { font-size: 13px; line-height: 1.5; max-width: none; letter-spacing: -0.01em; }
   .lp-photo .h-look .ph-grid { gap: 14px; }
 }
 /* Desktop: "אנחנו לא חברת הובלות!" on one line. */
-@media (min-width: 1180px) { .lp-photo .lp-hero.h-look h1 { font-size: 2.6vw; } }
+@media (min-width: 1180px) {
+  .lp-photo .lp-hero.h-look h1 { font-size: 2.6vw; }
+  /* Desktop: the text under the headline wider, lower and lighter, so it reads apart from the headline (owner, 5 Dec 2026). */
+  .lp-photo .lp-hero.h-look .lp-sub { max-width: 30vw; margin-top: 1.4vw; font-size: 1.12vw; font-weight: 400; color: var(--lp-muted); }
+}
