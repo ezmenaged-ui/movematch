@@ -1,6 +1,6 @@
 import 'server-only';
 import type { LeadRow } from './db';
-import { craneText, elevatorText, parkingText, roomsText, whenText } from './validate';
+import { conciergeLetter, craneText, elevatorText, isConcierge, parkingText, roomsText, whenText } from './validate';
 import { itemsSummary } from './items';
 import { logPaused, messagesPaused } from './pause';
 
@@ -18,7 +18,7 @@ import { logPaused, messagesPaused } from './pause';
 
 export type LeadEvent = 'new' | 'complete' | 'video';
 
-const VARIANT_LABEL: Record<string, string> = { a: 'משפך A (/)', wizard: 'משפך B (/b)', form: 'משפך C (/c)', items: 'משפך D (/d)', choice: 'משפך E (/e)', chat: 'משפך F (צ׳אט וואטסאפ)', quick: 'משפך G (/g, מהיר)', concierge: 'משפך H (/h, אנחנו בודקים בשבילך)' };
+const VARIANT_LABEL: Record<string, string> = { a: 'משפך A (/)', wizard: 'משפך B (/b)', form: 'משפך C (/c)', items: 'משפך D (/d)', choice: 'משפך E (/e)', chat: 'משפך F (צ׳אט וואטסאפ)', quick: 'משפך G (/g, מהיר)', concierge: 'משפך H (/h, אנחנו בודקים בשבילך)', concierge_i: 'משפך I (/i, תאום של H)', call: 'משפך J (/j, התקשרו אלינו)' };
 
 function addr(a: Record<string, unknown> | null | undefined) {
   if (!a) return '';
@@ -33,8 +33,8 @@ export function leadText(event: LeadEvent, l: LeadRow, siteUrl: string) {
     : event === 'complete' ? '✅ ליד הושלם' : '🎥 סרטון הועלה';
   const lines = [
     l.entry === 'qa' ? '🧪 סביבת בדיקות (/qa): לא נשלח דבר ללקוח או למובילים' : '',
-    l.variant === 'concierge' && l.entry !== 'qa' ? '📞 משפך H: הלקוח מחכה לשיחה מנציג MoveMatch (נציג אחד מטעמנו מטפל בו). לא נשלח למובילים.' : '',
-    l.variant === 'concierge' ? '' : l.entry === 'home' ? (l.variant === 'chat' ? '💬 משפך F (צ׳אט וואטסאפ) בבדיקה: לא נשלח למובילים. ליד אמיתי? להעביר ידנית מ-/admin' : '🏠 דף הבית (סביבת בדיקות): לא נשלח למובילים. ליד אמיתי? להעביר ידנית מ-/admin') : '',
+    isConcierge(l.variant) && l.entry !== 'qa' ? `📞 משפך ${conciergeLetter(l.variant)}: הלקוח מחכה לשיחה מנציג MoveMatch (נציג אחד מטעמנו מטפל בו). לא נשלח למובילים.` : '',
+    isConcierge(l.variant) ? '' : l.entry === 'home' ? (l.variant === 'chat' ? '💬 משפך F (צ׳אט וואטסאפ) בבדיקה: לא נשלח למובילים. ליד אמיתי? להעביר ידנית מ-/admin' : '🏠 דף הבית (סביבת בדיקות): לא נשלח למובילים. ליד אמיתי? להעביר ידנית מ-/admin') : '',
     `${head} — MoveMatch${l.tender_no ? ` · מכרז ${l.tender_no}` : ''}`,
     `שם: ${l.name}`,
     l.lang === 'en' ? '🇬🇧 הגיע/ה מהאתר באנגלית: לדבר איתו/ה באנגלית' : '',
@@ -64,7 +64,7 @@ export const siteUrl = () => process.env.SITE_URL || (process.env.VERCEL_PROJECT
 
 export async function notifyLead(event: LeadEvent, lead: LeadRow) {
   const text = leadText(event, lead, siteUrl());
-  const tag = lead.entry === 'qa' ? '[QA] ' : lead.variant === 'concierge' ? '[משפך H · להתקשר] ' : lead.entry === 'home' ? (lead.variant === 'chat' ? '[משפך F בבדיקה] ' : '[דף הבית] ') : '';
+  const tag = lead.entry === 'qa' ? '[QA] ' : isConcierge(lead.variant) ? `[משפך ${conciergeLetter(lead.variant)} · להתקשר] ` : lead.entry === 'home' ? (lead.variant === 'chat' ? '[משפך F בבדיקה] ' : '[דף הבית] ') : '';
   const subject = tag + text.split('\n').find((x) => x.includes('MoveMatch')) + ` · ${lead.name} · ${lead.phone}`;
   await sendAll(subject, text, { event, lead });
 }

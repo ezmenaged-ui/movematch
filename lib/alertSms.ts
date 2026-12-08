@@ -1,7 +1,7 @@
 import 'server-only';
 import type { LeadRow } from './db';
 import { tenderRef } from './publicLead';
-import { whenText } from './validate';
+import { conciergeLetter, whenText } from './validate';
 import { EN_TAG, isEnLead } from './langTag';
 
 /** Short SMS versions of the WhatsApp alerts, used when WhatsApp can't deliver (keep them short: Hebrew SMS bills per 70 chars). */
@@ -19,4 +19,4 @@ export const operatorAlertSms = (l: LeadRow, site: string) =>
  * and no calls from movers, so it says so. Rooms, floors and elevator are in the email.
  */
 export const conciergeAlertSms = (l: LeadRow, site: string) =>
-  [`MoveMatch משפך H: להתקשר ללקוח ${tenderRef(l)}`, `${l.name} · ${l.phone}`, route(l), 'לא נשלח למובילים', `${site}/admin`].join('\n');
+  [`MoveMatch משפך ${conciergeLetter(l.variant)}: להתקשר ללקוח ${tenderRef(l)}`, `${l.name} · ${l.phone}`, route(l), 'לא נשלח למובילים', `${site}/admin`].join('\n');

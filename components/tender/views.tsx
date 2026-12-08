@@ -10,7 +10,7 @@ import { TenderShell } from '@/components/TenderShell';
 import { OfferQuote } from '@/components/OfferQuote';
 import { ResumeLead } from '@/components/ResumeLead';
 import { cityOf, getTender, nis, offerDate, offerName, type Tender } from '@/lib/tender';
-import { whenText } from '@/lib/validate';
+import { isConcierge, whenText } from '@/lib/validate';
 import { lp, t as dict, type Locale } from '@/lib/i18n';
 
 /**
@@ -37,9 +37,9 @@ export async function TenderView({ code, locale }: { code: string; locale: Local
   return (
     <TenderShell tenderNo={t.tender_no} locale={locale} hero={
       <>
-        {t.closes_at && t.variant !== 'concierge' /* H: we collect the prices, no clock for the client */
+        {t.closes_at && !isConcierge(t.variant) /* H: we collect the prices, no clock for the client */
           ? <Countdown closesAt={t.closes_at} serverNow={t.now} />
-          : <span className="tp-pill">{t.variant === 'a' ? d.callback : t.variant === 'concierge' ? d.concierge : d.opensAfter}</span>}
+          : <span className="tp-pill">{t.variant === 'a' ? d.callback : isConcierge(t.variant) ? d.concierge : d.opensAfter}</span>}
         <h1>{d.title(t.name || '')}</h1>
         <div className="tz-chips">
           <span><b>{from || '—'}</b> <ArrowLeft size={16} aria-label={d.to} /> <b>{to || '—'}</b></span>
@@ -169,6 +169,6 @@ export async function ContinueView({ code, locale }: { code: string; locale: Loc
   if (locale === 'he' && t.lang === 'en') redirect(`/en/t/${code}/continue`);
   // English: only D and E have English steps; anything else continues in English as E (same questions).
   // G (quick): its lead already has every detail, so /g/steps just completes it.
-  const funnel = t.variant === 'wizard' ? 'b' : t.variant === 'items' ? 'd' : t.variant === 'choice' || t.variant === 'chat' ? 'e' : t.variant === 'quick' ? 'g' : t.variant === 'concierge' ? 'h' : 'c';
+  const funnel = t.variant === 'wizard' ? 'b' : t.variant === 'items' ? 'd' : t.variant === 'choice' || t.variant === 'chat' ? 'e' : t.variant === 'quick' ? 'g' : t.variant === 'concierge' ? 'h' : t.variant === 'concierge_i' ? 'i' : t.variant === 'call' ? 'j' : 'c';
   return <ResumeLead funnel={locale === 'en' && funnel !== 'd' ? 'e' : funnel} lead={t.resume} />;
 }

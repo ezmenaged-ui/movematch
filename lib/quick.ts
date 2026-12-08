@@ -10,14 +10,19 @@ import { detectCity } from './addrCity';
  *   2 to: the same three questions · 3 rooms in the current home (a dropdown) · 4 name + phone → 5 done.
  * No date, no video, no item list, no house number, no parking (shorter on purpose, since 30 Nov 2026).
  * Until step 4 nothing is on the server: the answers live in this browser draft. Step 4 creates the lead and completes it.
- * Funnel H ("concierge", /h/photo, 4 Dec 2026) runs the same steps with its own wording, variant and draft (QUICK below).
+ * Funnel H ("concierge", /h/photo, 4 Dec 2026) runs the same steps with its own wording, variant and draft (QUICK below);
+ * so do I (/i, H's twin) and J (/j, H plus a call button), 8 Dec 2026.
  */
 export type QuickDraft = { from: Address; to: Address; step: number; theme: FlowTheme; landing: string; t: number };
-export type QuickFunnel = 'g' | 'h';
+export type QuickFunnel = 'g' | 'h' | 'i' | 'j';
+export { isConciergeFunnel } from './validate';
 /** Per funnel: DB variant, landing page, follow-up page, and the browser draft's key (separate, so G and H never mix). */
 export const QUICK = {
   g: { variant: 'quick', landing: '/g/photo', steps: '/g/steps', key: 'mm_quick_g3' },
   h: { variant: 'concierge', landing: '/h/photo', steps: '/h/steps', key: 'mm_quick_h1' },
+  // I: H's exact twin under its own letter, for tracking (8 Dec 2026). J: H with a "call us" button on top (8 Dec 2026).
+  i: { variant: 'concierge_i', landing: '/i/photo', steps: '/i/steps', key: 'mm_quick_i1' },
+  j: { variant: 'call', landing: '/j/photo', steps: '/j/steps', key: 'mm_quick_j1' },
 } as const;
 const MAX_AGE = 3 * 864e5;
 

@@ -5,19 +5,21 @@ import { useRouter } from 'next/navigation';
 import { Entry, funnelParams, getAttribution, setEntry, track, trackStep } from '@/lib/client';
 import type { Address } from '@/lib/validate';
 import { DEFAULT_LOCALE, lp, t, type Locale } from '@/lib/i18n';
-import { emptyQuickAddress, loadQuick, QUICK, type QuickFunnel, saveQuick, validateQuick } from '@/lib/quick';
+import { emptyQuickAddress, isConciergeFunnel, loadQuick, QUICK, type QuickFunnel, saveQuick, validateQuick } from '@/lib/quick';
 import { QuickAddress } from '../QuickAddress';
 import { floatWaUrl } from './WhatsAppFloat';
 import { WhatsAppIcon } from './WhatsAppCta';
+import { CallCta } from './CallCta';
 
 /**
  * Funnel G, step 1, inside the landing card: where they move from (one address box, floor, elevator yes / no).
  * Nothing is sent to the server here: the answers are kept in the browser (lib/quick.ts) and /g/steps asks the rest.
- * funnel 'h' (concierge, /h/photo): the same card, its own draft and analytics, then /h/steps.
+ * funnel 'h' (concierge, /h/photo): the same card, its own draft and analytics, then /h/steps. 'i' and 'j' likewise (/i/steps, /j/steps).
+ * callPhone (funnel J): a big "call us" button above everything in the card (CallCta), the page's main action.
  */
-export function QuickCard({ entry = null, locale = DEFAULT_LOCALE, funnel = 'g' }: { entry?: Entry; locale?: Locale; funnel?: QuickFunnel }) {
+export function QuickCard({ entry = null, locale = DEFAULT_LOCALE, funnel = 'g', callPhone }: { entry?: Entry; locale?: Locale; funnel?: QuickFunnel; callPhone?: string }) {
   const d = t(locale);
-  const secure = funnel === 'h' ? d.concierge.quick.secure : d.card.secure;
+  const secure = isConciergeFunnel(funnel) ? d.concierge.quick.secure : d.card.secure;
   const router = useRouter();
   const [from, setFrom] = useState<Address>(emptyQuickAddress);
   const [err, setErr] = useState<Partial<Record<keyof Address, string>>>({});
@@ -48,6 +50,7 @@ export function QuickCard({ entry = null, locale = DEFAULT_LOCALE, funnel = 'g' 
   return (
     <form className="lp-card lp-form q-form" onSubmit={submit} noValidate>
       {/* No card title: it repeated the page headline, and the button must stay above the fold on phones. */}
+      {callPhone && <CallCta phone={callPhone} funnel={funnel} locale={locale} />}
       <h2 className="q-h">{d.quick.fromH}</h2>
       <QuickAddress value={from} onChange={(a) => { setFrom(a); setErr({}); }} errors={err} origin />
       <button type="submit" className="lp-btn" aria-busy={busy} disabled={busy}>

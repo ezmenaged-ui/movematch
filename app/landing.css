@@ -586,3 +586,23 @@ a.ph-proof-link span { text-decoration: underline; text-decoration-color: #b9cbe
   /* Desktop: the text under the headline wider, lower and lighter, so it reads apart from the headline (owner, 5 Dec 2026). */
   .lp-photo .lp-hero.h-look .lp-sub { max-width: 30vw; margin-top: 1.4vw; font-size: 1.12vw; font-weight: 400; color: var(--lp-muted); }
 }
+
+/* Funnel J (components/themed/CallCta.tsx, 8 Dec 2026): "call us now" is the page's main action, at the top of the lead card,
+   above the form. Green like a phone's call button, so it never reads as the blue "המשך" below it. */
+.lp-call { margin: 2px 0 14px; text-align: center; }
+.lp-call-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 64px; border-radius: 14px;
+  background: linear-gradient(180deg, #23b35c, #16893f); color: #fff; font-size: 23px; font-weight: 800; text-decoration: none;
+  box-shadow: 0 10px 22px rgba(22, 137, 63, .32), 0 2px 5px rgba(0, 0, 0, .08); animation: lp-call-pulse 2.4s ease-in-out 1s 3; }
+.lp-call-btn:hover { filter: brightness(1.06); }
+.lp-call-btn:active { transform: translateY(1px); }
+.lp-call-btn:focus-visible { outline: 3px solid #7fd6a0; outline-offset: 3px; }
+.lp-call-sub { margin: 8px 0 0; font-size: 14px; color: var(--lp-muted); }
+.lp-call-or { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--lp-muted); }
+.lp-call-or::before, .lp-call-or::after { content: ''; flex: 1; height: 1px; background: var(--lp-line); }
+@keyframes lp-call-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@media (prefers-reduced-motion: reduce) { .lp-call-btn { animation: none; } }
+@media (max-width: 1179px) {
+  .lp-call { margin: 4px 0 8px; }
+  .lp-call-sub { display: none; } /* phones: keeps "המשך" above the fold on regular phones too (owner's layout rule) */
+  .lp-call-or { margin-top: 8px; font-size: 13px; }
+}

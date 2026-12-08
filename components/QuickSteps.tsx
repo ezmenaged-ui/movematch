@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { clearHandoff, liveHandoff, loadHandoff } from '@/lib/handoff';
 import { createLead, funnelParams, LeadGoneError, LeadRef, PhoneRecentError, trackLeadSaved, trackOnce, trackStep, updateLead } from '@/lib/client';
 import { Address, isValidName, isValidPhone, msgs, normalizePhone, phoneRecentMsg, ROOMS_OPTIONS, Rooms } from '@/lib/validate';
-import { clearQuick, emptyQuickAddress, loadQuick, QUICK, quickAddr, type QuickFunnel, saveQuick, validateQuick } from '@/lib/quick';
+import { clearQuick, emptyQuickAddress, isConciergeFunnel, loadQuick, QUICK, quickAddr, type QuickFunnel, saveQuick, validateQuick } from '@/lib/quick';
 import { FlowShell } from './themed/FlowShell';
 import { useT } from './Locale';
 import { QuickAddress } from './QuickAddress';
@@ -39,12 +39,14 @@ function RoomsSelect({ value, onChange, error }: { value: Rooms | '' | undefined
  * Funnel G after the landing card (lib/quick.ts): 2 to → 3 rooms → 4 name + phone (creates and completes the lead) → 5 done.
  * Resume (/t/<code>/continue on a G lead left partial, e.g. the completing call failed): the details are saved, so it just completes it.
  * funnel 'h' (concierge, /h/steps): the same steps with H's wording (T.concierge.quick over T.quick), variant 'concierge',
- * and H's consent line. Its lead goes to the operator only (app/api/leads/route.ts).
+ * and H's consent line. Its lead goes to the operator only (app/api/leads/route.ts). Funnels 'i' and 'j' are the same as 'h'
+ * with their own variant ('concierge_i', 'call') and draft.
  */
 export function QuickSteps({ funnel = 'g' }: { funnel?: QuickFunnel }) {
   const FUNNEL = funnel, CFG = QUICK[funnel];
   const T = useT(), w = T.wiz, MSG = msgs('he');
-  const q = funnel === 'h' ? { ...T.quick, ...T.concierge.quick } : T.quick;
+  const ch = isConciergeFunnel(funnel); // H, I and J share H's wording
+  const q = ch ? { ...T.quick, ...T.concierge.quick } : T.quick;
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [landing, setLanding] = useState<string>(CFG.landing);
@@ -248,7 +250,7 @@ export function QuickSteps({ funnel = 'g' }: { funnel?: QuickFunnel }) {
               </div>
             )}
             {/* Consent ("בלחיצה…") right under the send button, still before the client presses it. */}
-            {step === S_CONTACT && <LegalNote className="q-legal" text={funnel === 'h' ? T.concierge.consent : undefined} />}
+            {step === S_CONTACT && <LegalNote className="q-legal" text={ch ? T.concierge.consent : undefined} />}
           </form>
         </Blueprint>
       </div>

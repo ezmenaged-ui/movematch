@@ -3,7 +3,7 @@ import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 
 /**
- * Microsoft Clarity session recordings, on the client funnels only (homepage, /a … /e and /g incl. follow-up pages, /f, /u video upload; /g added 1 Dec 2026, /h 4 Dec 2026),
+ * Microsoft Clarity session recordings, on the client funnels only (homepage, /a … /e and /g incl. follow-up pages, /f, /u video upload; /g added 1 Dec 2026, /h 4 Dec 2026, /j 8 Dec 2026; never /i),
  * plus the /qa test area for now (owner's request, 21 Nov 2026; those recordings are tagged env=qa, see lib/client.ts).
  * Only on movematch.co.il itself: Vercel deployment URLs (*.vercel.app) are visited by headless bots after each deploy,
  * which filled the recordings list with empty HeadlessChrome sessions.
@@ -15,7 +15,9 @@ import { usePathname } from 'next/navigation';
  * the <script> element instead of a function, and the funnel steps pages crashed (21 Nov 2026).
  */
 const ID = process.env.NEXT_PUBLIC_CLARITY_ID;
-const FUNNEL_PATH = /^\/$|^\/[a-egh](\/|$)|^\/f\/?$|^\/u\/|^\/qa\/[^/]+\/[^/]+/;
+// Funnel I (/i, H's twin) is left out on purpose (owner, 8 Dec 2026: no Clarity there), also /qa/i. J: only /j/photo and
+// /j/steps, never /j/<token> (the crew job sheet, personal details).
+const FUNNEL_PATH = /^\/$|^\/[a-egh](\/|$)|^\/j\/(photo|steps)\/?$|^\/f\/?$|^\/u\/|^\/qa\/(?!i\/)[^/]+\/[^/]+/;
 const LIVE_HOST = /(^|\.)movematch\.co\.il$/;
 
 export default function Clarity() {

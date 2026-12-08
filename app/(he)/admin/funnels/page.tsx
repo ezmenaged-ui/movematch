@@ -19,6 +19,9 @@ const FUNNELS = [
   { v: 'quick', letter: 'G', name: 'מהיר: מאיפה, לאן, חדרים, פרטים בסוף', steps: ['מאיפה', 'לאן', 'חדרים', 'פרטים'] },
   // H = G's steps, worded "we are not movers, we get you the prices"; its leads go to the operator only.
   { v: 'concierge', letter: 'H', name: 'בודקים בשבילך: כמו G, הלידים רק אליך', steps: ['מאיפה', 'לאן', 'חדרים', 'פרטים'] },
+  // I = H exactly, under its own letter for tracking (no Clarity). J = H with a "call us" button above the form.
+  { v: 'concierge_i', letter: 'I', name: 'תאום של H (למעקב, בלי Clarity)', steps: ['מאיפה', 'לאן', 'חדרים', 'פרטים'] },
+  { v: 'call', letter: 'J', name: 'התקשרו אלינו: H עם כפתור שיחה מעל הטופס', steps: ['מאיפה', 'לאן', 'חדרים', 'פרטים'] },
 ] as const;
 const RANGES = [{ d: '7', label: '7 ימים' }, { d: '30', label: '30 יום' }, { d: '90', label: '90 יום' }, { d: 'all', label: 'הכול' }];
 const THEME: Record<string, string> = { photo: 'צילום', art: 'איור' };

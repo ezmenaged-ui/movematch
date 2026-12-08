@@ -1,6 +1,18 @@
 import { t, type Locale } from './i18n';
 
-export type Variant = 'a' | 'wizard' | 'form' | 'items' | 'choice' | 'quick' | 'concierge';
+export type Variant = 'a' | 'wizard' | 'form' | 'items' | 'choice' | 'quick' | 'concierge' | 'concierge_i' | 'call';
+
+/**
+ * Operator-only ("concierge") variants: H (/h, 'concierge'), I (/i, 'concierge_i': H's exact twin, kept apart for tracking,
+ * 8 Dec 2026) and J (/j, 'call': H's page with a "call us" button above everything, 8 Dec 2026). They behave the same:
+ * the operator is alerted by SMS + email, no mover is alerted, no tender countdown, and the mover's identity is hidden.
+ */
+export const CONCIERGE_VARIANTS = ['concierge', 'concierge_i', 'call'] as const;
+export const isConcierge = (v: string | null | undefined) => (CONCIERGE_VARIANTS as readonly string[]).includes(v || '');
+/** Funnels H, I and J (page letters): the concierge wording (lib/i18n → concierge); G is the plain quick funnel. */
+export const isConciergeFunnel = (f: string) => f === 'h' || f === 'i' || f === 'j';
+/** The funnel letter of a concierge lead, for the operator's SMS and email. */
+export const conciergeLetter = (v: string | null | undefined) => (v === 'concierge_i' ? 'I' : v === 'call' ? 'J' : 'H');
 
 export type ElevatorType = 'small' | 'regular' | 'large';
 /** Elevator size: what movers need to know (does a sofa / fridge fit?). */

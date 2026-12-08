@@ -1,6 +1,7 @@
 import 'server-only';
 import type { LeadRow } from './db';
 import { siteUrl } from './notify';
+import { isConcierge } from './validate';
 
 /**
  * "Your tender is open" SMS to the client. Hebrew SMS segments are 67 chars, so the Hebrew one stays around 3 segments.
@@ -17,7 +18,7 @@ export function tenderOpenedSms(l: LeadRow) {
       'The MoveMatch team',
     ].join('\n');
   }
-  if (l.variant === 'concierge') { // funnel H: we collect the offers for them
+  if (isConcierge(l.variant)) { // funnel H: we collect the offers for them
     return [
       `היי ${first}, קיבלנו את הפרטים שלך (בקשה מס׳ ${l.tender_no}) ואנחנו כבר עובדים על הצעות מחיר בשבילך.`,
       'כשיהיו הצעות, הן יופיעו כאן ונעדכן אותך:',

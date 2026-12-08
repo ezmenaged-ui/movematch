@@ -115,6 +115,15 @@ Cost per lead (phone saved) = Ads cost ÷ `lead_complete`, and cost per qualifie
   `wa_cta_click` with `placement: 'float_panel'`. Both carry `funnel`, `theme`, `variant_id` and `landing_page` (`home`, `a`…`e`, `f`).
   Clicks, not leads. Chats from it are labelled **FW**.
 
+## 10. Funnels I and J (8 Dec 2026)
+
+- **I** (`/i/photo` → `/i/steps`): funnel H's exact twin. Same events and steps as H, with `funnel = 'i'` (`variant_id` `i-photo`);
+  leads stored as variant `concierge_i`. **No Microsoft Clarity** on /i or /qa/i (owner's request).
+- **J** (`/j/photo` → `/j/steps`): H's page with a green "התקשרו אלינו עכשיו" button at the top of the lead card. Form events as H with
+  `funnel = 'j'`; leads stored as variant `call`. A tap on the call button fires **`call_click`** (`funnel`, `theme`, `variant_id`,
+  `placement: 'card'`). It is a click, not a lead (the call itself is not tracked); mark `call_click` as a Google Ads conversion
+  if calls are J's goal. The number (env `CALL_PHONE`, default the owner's phone, `lib/callPhone.ts`) is only in the `tel:` link.
+
 ## Microsoft Clarity (session recordings)
 
 `components/Clarity.tsx`, enabled by the env var `NEXT_PUBLIC_CLARITY_ID` (Clarity project ID). Free, no recording cap.

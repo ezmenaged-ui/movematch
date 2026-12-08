@@ -475,5 +475,11 @@ export const en: Dict = {
       moversCta: 'Check prices for me',
     },
   },
+  callCta: {
+    button: 'Call us now',
+    sub: 'Someone from MoveMatch answers and checks prices for you. Free, no obligation.',
+    or: 'or leave your details and we will call you',
+    aria: 'Call us now (opens the phone dialer)',
+  },
   trustRow: { real: 'Real, professional movers', alt: 'MoveMatch movers', sideAlt: 'MoveMatch movers next to the truck' },
 };

@@ -3,6 +3,8 @@ import type { Funnel } from '@/lib/handoff';
 import type { Theme } from '../CallbackForm';
 import { LeadCard } from './LeadCard';
 import { QuickCard } from './QuickCard';
+import type { QuickFunnel } from '@/lib/quick';
+import { isConciergeFunnel } from '@/lib/validate';
 import { Logo, Swoosh } from './Logo';
 import { HlTitle } from './HlTitle';
 import '../../app/landing.css';
@@ -88,7 +90,7 @@ function LangSwitch({ href, locale }: { href: string; locale: Locale }) {
   return <a className="lp-lang" href={href} hrefLang={l.switchLang} lang={l.switchLang} aria-label={l.switchAria}><Globe size={16} strokeWidth={1.75} aria-hidden /> {l.switchLabel}</a>;
 }
 
-type P = { funnel: Funnel; entry: Entry; whatsapp: boolean; locale: Locale; alt: string | null; movers?: PublicMover[] };
+type P = { funnel: Funnel; entry: Entry; whatsapp: boolean; locale: Locale; alt: string | null; movers?: PublicMover[]; callPhone?: string };
 
 /**
  * Funnel G's header photo (owner, 1 Dec 2026: also D, E and /f): on phones a short photo strip (public/hero-g-mobile.webp)
@@ -96,7 +98,7 @@ type P = { funnel: Funnel; entry: Entry; whatsapp: boolean; locale: Locale; alt:
  * pages only; the homepage (D on /, entry 'home') and the English pages keep the original photo. Styles: `.g-look` in landing.css.
  */
 export const gLook = (funnel: Funnel, entry: Entry, locale: Locale) =>
-  funnel === 'g' || funnel === 'h' || ((funnel === 'd' || funnel === 'e') && locale === 'he' && entry !== 'home');
+  funnel === 'g' || isConciergeFunnel(funnel) || ((funnel === 'd' || funnel === 'e') && locale === 'he' && entry !== 'home');
 
 function ArtLanding({ funnel, entry, whatsapp, locale, alt }: P) {
   const d = t(locale);
@@ -135,9 +137,9 @@ function Points({ mobile = false, locale, concierge = false }: { mobile?: boolea
   );
 }
 
-function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers }: P) {
+function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers, callPhone }: P) {
   const d = t(locale);
-  const ch = funnel === 'h'; // funnel H (concierge): G's page with its own words
+  const ch = isConciergeFunnel(funnel); // funnels H, I, J (concierge): G's page with H's words
   const h = d.hero.photo;
   const g = gLook(funnel, entry, locale);
   return (
@@ -166,8 +168,8 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers }: P) {
             <p className="lp-sub">{ch ? d.concierge.hero.sub : d.hero.subPhoto}</p>
             <Points locale={locale} concierge={ch} />
           </div>
-          <div className="ph-card">{funnel === 'g' || funnel === 'h'
-            ? <QuickCard entry={entry} locale={locale} funnel={funnel} /> /* G and H: page 1 (from) is the card itself */
+          <div className="ph-card">{funnel === 'g' || isConciergeFunnel(funnel)
+            ? <QuickCard entry={entry} locale={locale} funnel={funnel as QuickFunnel} callPhone={callPhone} /> /* G, H, I, J: page 1 (from) is the card itself */
             : <LeadCard funnel={funnel} theme="photo" entry={entry} whatsapp={whatsapp} locale={locale} />}</div>
           <Points mobile locale={locale} concierge={ch} />
         </div>
@@ -208,15 +210,16 @@ function PhotoLanding({ funnel, entry, whatsapp, locale, alt, movers }: P) {
  * whatsapp: the /f landing (funnel E's page with a WhatsApp option in the lead card, see components/themed/WhatsAppCta.tsx).
  * locale: the page language (lib/i18n). Every landing except /qa also gets the floating WhatsApp button (WhatsAppFloat.tsx).
  * movers: funnel G (photo): the public movers (lib/publicMovers.ts), shown as cards under the hero instead of "how it works".
+ * callPhone: funnel J: the number the "call us" button dials (never shown as text on the page, see components/themed/CallCta.tsx).
  */
-export function ThemedLanding({ funnel, theme, entry = null, whatsapp = false, locale = DEFAULT_LOCALE, movers }: { funnel: Funnel; theme: Theme; entry?: Entry; whatsapp?: boolean; locale?: Locale; movers?: PublicMover[] }) {
+export function ThemedLanding({ funnel, theme, entry = null, whatsapp = false, locale = DEFAULT_LOCALE, movers, callPhone }: { funnel: Funnel; theme: Theme; entry?: Entry; whatsapp?: boolean; locale?: Locale; movers?: PublicMover[]; callPhone?: string }) {
   const alt = entry === 'qa' ? null : altPath(locale, funnel, entry, whatsapp);
   return (
     <main>
       {entry === 'qa' && <QaBanner always />}
       {theme === 'art'
         ? <ArtLanding funnel={funnel} entry={entry} whatsapp={whatsapp} locale={locale} alt={alt} />
-        : <PhotoLanding funnel={funnel} entry={entry} whatsapp={whatsapp} locale={locale} alt={alt} movers={movers} />}
+        : <PhotoLanding funnel={funnel} entry={entry} whatsapp={whatsapp} locale={locale} alt={alt} movers={movers} callPhone={callPhone} />}
       {entry !== 'qa' && <WhatsAppFloat funnel={funnel} theme={theme} landing={whatsapp ? 'f' : entry === 'home' ? 'home' : funnel} locale={locale} />}
     </main>
   );

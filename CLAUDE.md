@@ -59,6 +59,14 @@ These rules exist so that never happens again.
   `/admin`, or collects prices himself and logs them in `/admin` ("הוספת הצעה בשם המוביל"), then sends one "prices ready" message.
   On H's tender pages the mover's name, logo, contact and rating links are never sent to the browser (`maskOffer`). Keep it that way. See PAGES.md row 12.
 
+## Funnels I and J (/i, /j, 8 Dec 2026)
+
+- **I** = H's exact twin under its own letter, for tracking only (variant `concierge_i`, GA4 `funnel = 'i'`). Keep it identical to H,
+  except: **no Microsoft Clarity on /i** (`components/Clarity.tsx`). A change to H should normally go to I too.
+- **J** = H plus a "call us now" button above everything in the lead card (variant `call`). It dials `CALL_PHONE` (the owner's own
+  phone): never show the number as text on the page.
+- All three are "concierge" variants: use `isConcierge(variant)` (`lib/validate.ts`), never `variant === 'concierge'`.
+
 ## English site (/en)
 
 - Hebrew pages live in `app/(he)/`, English in `app/(en)/en/`; each group has its own root layout (`components/RootShell.tsx`), so `<html lang dir>` is right.

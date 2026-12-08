@@ -2,6 +2,7 @@ import 'server-only';
 import { db } from './db';
 import { t, type Locale } from './i18n';
 import { cityEn } from './cities';
+import { isConcierge } from './validate';
 
 export type TenderOffer = {
   id: string; price: number; available_date: string | null; available_flexible: boolean; note: string | null;
@@ -14,7 +15,7 @@ export type TenderOffer = {
   masked?: boolean; verified?: boolean;
 };
 export type Tender = {
-  id: string; tender_no: number; created_at: string; status: 'partial' | 'complete'; variant: 'a' | 'wizard' | 'form' | 'items' | 'choice' | 'chat' | 'quick' | 'concierge';
+  id: string; tender_no: number; created_at: string; status: 'partial' | 'complete'; variant: 'a' | 'wizard' | 'form' | 'items' | 'choice' | 'chat' | 'quick' | 'concierge' | 'concierge_i' | 'call';
   name: string; city: string | null; move_from: Record<string, unknown> | null; move_to: Record<string, unknown> | null;
   move_when: Record<string, unknown> | null; videos: number; video_skipped: boolean;
   closes_at: string | null; now: string;
@@ -35,7 +36,7 @@ export async function getTender(code: string): Promise<Tender | null> {
   const t = data as Tender;
   // Funnel H (concierge): MoveMatch collects the prices, so the client sees each price but not who gave it (owner, 4 Dec 2026).
   // Stripped here, on the server, so the mover's name, logo, phone and rating links never reach the browser.
-  if (t.variant === 'concierge') t.offers = t.offers.map(maskOffer);
+  if (isConcierge(t.variant)) t.offers = t.offers.map(maskOffer);
   return t;
 }
 

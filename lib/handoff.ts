@@ -1,8 +1,9 @@
 'use client';
 import { createLead, LeadGoneError, LeadRef, updateLead } from './client';
+import type { Variant } from './validate';
 
 /** The shared first step (funnels B and C) creates the lead, then hands it to the next page. */
-export type Funnel = 'a' | 'b' | 'c' | 'd' | 'e' | 'g' | 'h';
+export type Funnel = 'a' | 'b' | 'c' | 'd' | 'e' | 'g' | 'h' | 'i' | 'j';
 export type FlowTheme = 'photo' | 'art';
 export type Handoff = { funnel: Funnel; ref: LeadRef; name: string; phone: string; city: string; theme?: FlowTheme; t: number };
 const KEY = 'mm_handoff';
@@ -20,8 +21,8 @@ export function loadHandoff(funnel: Funnel): Handoff | null {
 }
 
 /** DB variant names for each funnel. */
-export const VARIANT: Record<Funnel, 'a' | 'wizard' | 'form' | 'items' | 'choice' | 'quick' | 'concierge'> = { a: 'a', b: 'wizard', c: 'form', d: 'items', e: 'choice', g: 'quick', h: 'concierge' };
-export const NEXT_PATH: Record<Funnel, string> = { a: '', b: '/b/steps', c: '/c/details', d: '/d/steps', e: '/e/steps', g: '/g/steps', h: '/h/steps' };
+export const VARIANT: Record<Funnel, Variant> = { a: 'a', b: 'wizard', c: 'form', d: 'items', e: 'choice', g: 'quick', h: 'concierge', i: 'concierge_i', j: 'call' };
+export const NEXT_PATH: Record<Funnel, string> = { a: '', b: '/b/steps', c: '/c/details', d: '/d/steps', e: '/e/steps', g: '/g/steps', h: '/h/steps', i: '/i/steps', j: '/j/steps' };
 
 export function clearHandoff() {
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }

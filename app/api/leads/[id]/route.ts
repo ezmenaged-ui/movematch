@@ -4,6 +4,7 @@ import { notifyLead } from '@/lib/notify';
 import { onLeadComplete } from '@/lib/automations';
 import { cleanLeadInput } from '@/lib/sanitize';
 import { funnelOf, markQualified } from '@/lib/qualify';
+import { isConcierge } from '@/lib/validate';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -22,8 +23,8 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: strin
   if (error || !data) return NextResponse.json({ error: 'not found' }, { status: 404 });
   const row = data as LeadRow;
 
-  // Funnel H (concierge): the operator was alerted (SMS + email) when the lead was created with name and phone; it never goes to movers.
-  if (p.status === 'complete' && row.variant !== 'concierge') after(() => onLeadComplete(row, { pingMovers: row.variant !== 'a' }));
+  // Funnels H, I and J (concierge): the operator was alerted (SMS + email) when the lead was created with name and phone; it never goes to movers.
+  if (p.status === 'complete' && !isConcierge(row.variant)) after(() => onLeadComplete(row, { pingMovers: row.variant !== 'a' }));
   else if (p.add_video && row.status === 'complete') after(() => notifyLead('video', row));
   // Completing the request: the backend decides whether it is a qualified lead (lib/qualify.ts) and reports it once
   // (new_qualified is true only the first time), so the page fires qualify_lead only on the backend's word.

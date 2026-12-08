@@ -6,7 +6,7 @@ import { db, LeadRow } from '@/lib/db';
 import { tenderRef } from '@/lib/publicLead';
 import { ItemsTable } from '@/components/ItemsTable';
 import { LeadsFilter } from '@/components/LeadsFilter';
-import { craneText, elevatorText, parkingText, roomsText, whenText } from '@/lib/validate';
+import { conciergeLetter, craneText, elevatorText, isConcierge, parkingText, roomsText, whenText } from '@/lib/validate';
 import { CloseCard, CopyButton } from '@/components/CopyButton';
 import { addBidForMover, eraseLead, notifyClientOffers, sendLeadToMovers, setBidHidden, setLeadState } from './actions';
 import { AdminVideoUpload, ConfirmButton, ConfirmSend } from '@/components/AdminLeadTools';
@@ -27,7 +27,7 @@ const NOTIFY_MSG: Record<string, string> = {
   wa: '✅ נשלחה ללקוח הודעת וואטסאפ עם ההצעות.', sms: '✅ נשלח ללקוח SMS עם ההצעות.', none: '⚠️ לא נשלח: אין הצעות מוצגות.',
   qa: 'ליד מסביבת הבדיקות: לא נשלח דבר.', optout: '⚠️ לא נשלח: הלקוח ביקש הסרה.', failed: '⚠️ השליחה נכשלה. כדאי לבדוק את לוג Twilio.',
 };
-const V: Record<string, string> = { a: 'A · חזרה', wizard: 'B · פריטים', form: 'C · טופס', items: 'D · פריטים+סרטון', choice: 'E · סרטון או פריטים', chat: 'F · וואטסאפ', quick: 'G · מהיר', concierge: 'H · בודקים בשבילך' };
+const V: Record<string, string> = { a: 'A · חזרה', wizard: 'B · פריטים', form: 'C · טופס', items: 'D · פריטים+סרטון', choice: 'E · סרטון או פריטים', chat: 'F · וואטסאפ', quick: 'G · מהיר', concierge: 'H · בודקים בשבילך', concierge_i: 'I · תאום H', call: 'J · התקשרו אלינו' };
 const fmt = (d: string) => new Date(d).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', dateStyle: 'short', timeStyle: 'short' });
 const dShort = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
 const wa = (phone: string, text?: string) => `https://wa.me/972${phone.replace(/^0/, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
@@ -115,7 +115,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const nOffers = allLeads.filter((l) => (bidsBy.get(l.id) || []).length).length;
   const nOpen = tabCount('open');
 
-  const stats = (['a', 'wizard', 'form', 'items', 'choice', 'quick', 'concierge'] as const).map((v) => {
+  const stats = (['a', 'wizard', 'form', 'items', 'choice', 'quick', 'concierge', 'concierge_i', 'call'] as const).map((v) => {
     const ls = allLeads.filter((l) => l.variant === v);
     const c = ls.filter((l) => l.status === 'complete').length;
     return { v, total: ls.length, complete: c, rate: ls.length ? Math.round((c / ls.length) * 100) : 0 };
@@ -273,7 +273,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                     <input name="note" placeholder="הערה ללקוח (לא חובה)" aria-label="הערה" />
                     <button type="submit" className="btn btn-secondary adm-btn">הוספת הצעה בשם המוביל</button>
                   </form>
-                  <p className="small muted" style={{ margin: '4px 0 8px' }}>{l.variant === 'concierge' ? 'משפך H: הלקוח רואה את המחיר בלי שם ולוגו המוביל.' : 'הלקוח רואה את ההצעה עם שם המוביל ופרטי הקשר שלו.'} מחיר חדש מאותו מוביל מחליף את הקודם. לא נשלחת הודעה.</p>
+                  <p className="small muted" style={{ margin: '4px 0 8px' }}>{isConcierge(l.variant) ? `משפך ${conciergeLetter(l.variant)}: הלקוח רואה את המחיר בלי שם ולוגו המוביל.` : 'הלקוח רואה את ההצעה עם שם המוביל ופרטי הקשר שלו.'} מחיר חדש מאותו מוביל מחליף את הקודם. לא נשלחת הודעה.</p>
                   {bids.length === 0 ? null : (
                     <div className="adm-bids">
                       {bids.map((b) => {
@@ -308,7 +308,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                     <CopyButton text={clientMsg} label="העתקת הודעה ללקוח" />
                     <a className="btn btn-primary adm-btn" href={wa(l.phone, clientMsg)} target="_blank" rel="noreferrer"><MessageCircle size={14} /> שליחה ללקוח בוואטסאפ</a>
                   </div>
-                  {l.variant === 'concierge' && visible.length > 0 && (
+                  {isConcierge(l.variant) && visible.length > 0 && (
                     <form action={notifyClientOffers} className="adm-send">
                       <input type="hidden" name="id" value={l.id} />
                       <input type="hidden" name="q" value={q} />

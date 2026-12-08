@@ -19,11 +19,13 @@ export default {
       { source: '/e', destination: '/e/photo', permanent: false },
       { source: '/g', destination: '/g/photo', permanent: false }, // G: photo design only
       { source: '/h', destination: '/h/photo', permanent: false }, // H (concierge): photo design only
+      { source: '/i', destination: '/i/photo', permanent: false }, // I (H's twin, for tracking): photo design only
+      { source: '/j', destination: '/j/photo', permanent: false }, // J (call us): photo design only; /j/<uuid> stays the crew job sheet
       // English site (/en): D and E exist in the photo design only.
       { source: '/en/:funnel(d|e)', destination: '/en/:funnel/photo', permanent: false },
       { source: '/en/:funnel(d|e)/art', destination: '/en/:funnel/photo', permanent: false },
       // Test area (see PAGES.md): /qa/<funnel> opens its photo version. Capital /QA is handled in middleware.ts.
-      { source: '/qa/:funnel(a|b|c|d|e|g)', destination: '/qa/:funnel/photo', permanent: false },
+      { source: '/qa/:funnel(a|b|c|d|e|g|h|i|j)', destination: '/qa/:funnel/photo', permanent: false },
       // Mover panel moved from /mover to /movers (links already sent keep working).
       { source: '/mover', destination: '/movers', permanent: true },
       { source: '/mover/:path*', destination: '/movers/:path*', permanent: true },

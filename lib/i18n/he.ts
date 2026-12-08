@@ -493,5 +493,12 @@ export const he = {
       moversCta: 'בדקו לי מחירים',
     },
   },
+  /** Funnel J (/j/photo): the "call us" button at the top of the lead card (components/themed/CallCta.tsx). No number shown. */
+  callCta: {
+    button: 'התקשרו אלינו עכשיו',
+    sub: 'נציג MoveMatch עונה ובודק בשבילכם מחירים. חינם ובלי התחייבות.',
+    or: 'או השאירו פרטים ונחזור אליכם',
+    aria: 'התקשרו אלינו עכשיו (פותח את החייגן בטלפון)',
+  },
   trustRow: { real: 'מובילים אמיתיים ומקצועיים', alt: 'המובילים של MoveMatch', sideAlt: 'המובילים של MoveMatch ליד המשאית' },
 };
